@@ -199,8 +199,16 @@ h2.np-ttl{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:.18em}
 @keyframes np-fi{from{opacity:0}}
 
 /* ===== responsywność ===== */
-@media(max-width:1180px){.np-grid,.np-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.np-op{flex-basis:calc((100% - 2rem)/2)}.np-cols4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1180px){.np-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.np-op{flex-basis:calc((100% - 2rem)/2)}.np-cols4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:980px){
+ .np-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .np-cols4{grid-template-columns:1fr 1fr}
+ .np-about-i,.np-vch{grid-template-columns:1fr}.np-vch .np-ttl{text-align:center}.np-about-t .np-ttl{text-align:center}
+ .np-posts{grid-template-columns:1fr 1fr}
+ .np-pks{grid-template-columns:1fr;max-width:26rem;margin:0 auto}
+ .np-sl-cap{padding-bottom:4.4rem}
+}
+@media(max-width:700px){
  .np-side{background:var(--bg);border-right:0;border-bottom:1px solid var(--line);z-index:70}
  .np-side-in{gap:0;overflow:visible}
  .np-burger{display:inline-flex;align-items:center;gap:.7rem;min-height:44px;padding:0 .4rem;background:none;border:0;cursor:pointer;font:500 .74rem var(--sans);letter-spacing:.2em;text-transform:uppercase}
@@ -211,13 +219,8 @@ h2.np-ttl{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:.18em}
  .np-menu{display:none;position:fixed;left:0;right:0;top:var(--hdr);bottom:0;background:var(--bg);padding:1.2rem 1.6rem calc(1.4rem + 64px);overflow-y:auto;gap:1.2rem}
  .np-menu.open{display:flex}
  .np-nav a{font-size:.9rem;min-height:48px}
- .np-grid,.np-tiles{grid-template-columns:repeat(3,1fr)}
- .np-cols4{grid-template-columns:1fr 1fr}
- .np-about-i,.np-vch{grid-template-columns:1fr}.np-vch .np-ttl{text-align:center}.np-about-t .np-ttl{text-align:center}
- .np-posts{grid-template-columns:1fr 1fr}
- .np-pks{grid-template-columns:1fr;max-width:26rem;margin:0 auto}
- .np-sl-cap{padding-bottom:4.4rem}
 }
+@media(min-width:701px) and (max-width:980px){:root{--side:11.5rem}.np-side-in{padding:1.6rem 1rem 1rem}.np-logo-img{width:7.4rem}.np-nav a{letter-spacing:.14em;font-size:.72rem}.np-sub a{letter-spacing:.1em}.np-sl-cap h1{font-size:clamp(1.6rem,4vw,2.4rem)}}
 @media(max-width:760px){
  body{padding-bottom:64px}
  .np-mbar{display:flex;gap:.5rem;position:fixed;left:0;right:0;bottom:0;z-index:65;background:var(--bg);padding:.5rem .6rem calc(.5rem + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
@@ -227,10 +230,36 @@ h2.np-ttl{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:.18em}
  .np-op{flex-basis:88%}
  .np-lb-fig{padding:3.5rem .5rem}
 }
-@media(max-width:620px){.np-grid,.np-tiles{grid-template-columns:repeat(2,1fr)}.np-cols4{grid-template-columns:1fr}.np-sl-cap h1{letter-spacing:.1em}}
+@media(max-width:620px){.np-tiles{grid-template-columns:repeat(2,1fr)}.np-cols4{grid-template-columns:1fr}.np-sl-cap h1{letter-spacing:.1em}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.np-anim [data-rv]{opacity:1;transform:none}}
 .np-pks+.np-note{margin-top:2.2rem}
 
 .np-col{min-width:0}.np-pk-d p,.np-prose p{overflow-wrap:anywhere}
 @media(max-width:400px){.np-btn{padding:.65rem 1rem;letter-spacing:.14em;text-align:center}.np-pg,.np-blk,.np-band{padding-left:1rem;padding-right:1rem}}
 @media(max-width:400px){.np-ttl{letter-spacing:.07em;font-size:1.65rem}.np-ttl,.np-sl-cap h1{overflow-wrap:anywhere}}
+
+/* galeria: mały panel na środku, drobne kafelki (jak we wzorze klientki) */
+.np-gal{max-width:58rem;background:var(--bg2);margin:clamp(1rem,3vw,2.5rem) auto 0;padding:clamp(1.4rem,3vw,2.4rem) clamp(.8rem,2.4vw,2rem) clamp(.8rem,2.4vw,2rem)}
+.np-gal .np-ttl{font-size:clamp(.9rem,1.3vw,1.05rem);letter-spacing:.24em;color:var(--mut);margin-bottom:1.6rem}
+.np-gal .np-grid{gap:3px}.np-gal .np-g{aspect-ratio:1/1}
+@media(max-width:760px){.np-gal .np-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.np-gal .np-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.np-seo{max-width:66rem;margin:0 auto}
+/* opinie: kafelki tej samej szerokości co kolumny „Dlaczego warto?” */
+.np-opinie .np-band-in{max-width:76rem}
+.np-op{flex:0 0 calc((100% - 6rem)/4);border:1px solid var(--line);padding:1.2rem 1.2rem 1rem;background:rgba(255,255,255,.35)}
+.np-op blockquote p{font-size:1.1rem}
+@media(max-width:1180px){.np-op{flex-basis:calc((100% - 2rem)/2)}}
+@media(max-width:760px){.np-op{flex-basis:88%}}
+/* przykładowe vouchery */
+.np-vcs{list-style:none;margin:clamp(2rem,4vw,3.2rem) auto 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem;max-width:80rem}
+.np-vc{border:1px dashed #8f8e8a;background:var(--bg);padding:1.8rem 1.6rem;text-align:center;display:flex;flex-direction:column;align-items:center}
+.np-vc-k{font:500 .7rem var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mut);margin:0 0 .6rem}
+.np-vc h3{font-size:1.6rem;letter-spacing:.06em;margin-bottom:.8rem}.np-vc p{color:var(--mut);font-size:.98rem}
+.np-vc-p{margin:.4rem 0 1.2rem!important;font:500 1.15rem var(--sans)!important;letter-spacing:.1em;color:var(--ink)!important}.np-vc-p span{border-bottom:1px solid var(--ink)}
+@media(max-width:760px){.np-vcs{grid-template-columns:1fr}}
+/* formularz rozłożony równomiernie na całą szerokość panelu */
+.np-formband .np-band-in{max-width:64rem}
+.np-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem 1.6rem}.np-fld-w{grid-column:1/-1}
+.np-fsub{align-items:center}.np-rodo{text-align:center;max-width:none}
+@media(max-width:700px){.np-form{grid-template-columns:1fr}}

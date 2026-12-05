@@ -291,7 +291,7 @@
     /* ===== PORTFOLIO — kategoria: galeria + tekst SEO ===== */
     else if (pf) {
       var zd = (P.zdjecia || []).filter(function (z) { return z.img && z.widoczna !== false; });
-      out += '<section id="start" class="np-pg np-pg-wide" aria-labelledby="start-h">' + ttl('start', P.h1, 'strony.' + k + '.h1') +
+      out += '<section id="start" class="np-pg np-gal" aria-labelledby="start-h">' + ttl('start', P.h1, 'strony.' + k + '.h1') +
         '<ul class="np-grid" data-grid>' + zd.map(function (z, i) {
           return '<li><a class="np-g" href="' + esc(safeUrl(z.img)) + '" data-lb data-n="' + (i + 1) + '">' + imgTag(z.img, z.alt, { cls: 'np-g-img', thumb: 1, sizes: '(max-width:620px) 50vw, (max-width:980px) 33vw, 18vw', first: i < 5 }) + '</a></li>';
         }).join('') + '</ul></section>';
@@ -314,7 +314,10 @@
       var V = P.vouchery;
       out += '<section id="vouchery" class="np-band" aria-labelledby="vouchery-h"><div class="np-band-in np-vch"><div class="np-vch-t">' + ttl('vouchery', V.h2, 'strony.cennik.vouchery.h2', 'h2') +
         '<div class="np-prose"' + fa('strony.cennik.vouchery.tekst') + '>' + fmt(V.tekst) + '</div><div class="np-actions">' + btn('/kontakt/?temat=' + encodeURIComponent('Voucher na sesję') + '#formularz', V.btn || 'Zapytaj o voucher') + '</div></div>' +
-        (V.img ? '<div class="np-vch-i">' + imgTag(V.img, V.alt, { sizes: '(max-width:760px) 100vw, 40vw' }) + '</div>' : '') + '</div></section>';
+        (V.img ? '<div class="np-vch-i">' + imgTag(V.img, V.alt, { sizes: '(max-width:760px) 100vw, 40vw' }) + '</div>' : '') + '</div>' +
+        ((V.przyklady || []).filter(function (x) { return x.widoczna !== false && x.nazwa; }).length ? '<ul class="np-vcs">' + (V.przyklady || []).map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return o.x.widoczna !== false && o.x.nazwa; }).map(function (o) {
+          return '<li class="np-vc"' + rv(o.i + 1) + '><p class="np-vc-k">Voucher podarunkowy</p><h3' + fa('strony.cennik.vouchery.przyklady.' + o.i + '.nazwa') + '>' + plain(o.x.nazwa) + '</h3><p' + fa('strony.cennik.vouchery.przyklady.' + o.i + '.opis') + '>' + plain(o.x.opis) + '</p>' + (o.x.cena ? '<p class="np-vc-p"><span>' + plain(o.x.cena) + '</span></p>' : '') +
+            '<a class="np-btn np-btn-line" href="/kontakt/?temat=' + encodeURIComponent(o.x.nazwa) + '#formularz">Zapytaj o voucher</a></li>'; }).join('') + '</ul>' : '') + '</div></section>';
     }
 
     /* ===== REGULAMIN + FAQ ===== */
@@ -345,10 +348,10 @@
         '<p class="np-hp" aria-hidden="true"><label>Nie wypełniaj tego pola<input type="text" name="www" tabindex="-1" autocomplete="off"></label></p>' +
         '<div class="np-fld"><label for="f-imie">Imię <span aria-hidden="true">*</span></label><input id="f-imie" name="imie" type="text" autocomplete="given-name" required aria-required="true" maxlength="80"><span class="np-err" data-err="imie"></span></div>' +
         '<div class="np-fld"><label for="f-nazwisko">Nazwisko <span aria-hidden="true">*</span></label><input id="f-nazwisko" name="nazwisko" type="text" autocomplete="family-name" required aria-required="true" maxlength="80"><span class="np-err" data-err="nazwisko"></span></div>' +
-        '<div class="np-fld"><label for="f-email">E-mail <span aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required aria-required="true" maxlength="120" inputmode="email"><span class="np-err" data-err="email"></span></div>' +
-        '<div class="np-fld"><label for="f-wiad">Wiadomość <span aria-hidden="true">*</span></label><textarea id="f-wiad" name="wiadomosc" rows="5" required aria-required="true" maxlength="2000"></textarea><span class="np-err" data-err="wiadomosc"></span></div>' +
-        '<div class="np-fld" data-turnstile></div>' +
-        '<div class="np-fld np-fsub"><button class="np-btn" type="submit">Wyślij</button><p class="np-fst" role="status" aria-live="polite"></p></div></form>' +
+        '<div class="np-fld np-fld-w"><label for="f-email">E-mail <span aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required aria-required="true" maxlength="120" inputmode="email"><span class="np-err" data-err="email"></span></div>' +
+        '<div class="np-fld np-fld-w"><label for="f-wiad">Wiadomość <span aria-hidden="true">*</span></label><textarea id="f-wiad" name="wiadomosc" rows="5" required aria-required="true" maxlength="2000"></textarea><span class="np-err" data-err="wiadomosc"></span></div>' +
+        '<div class="np-fld np-fld-w" data-turnstile></div>' +
+        '<div class="np-fld np-fld-w np-fsub"><button class="np-btn" type="submit">Wyślij</button><p class="np-fst" role="status" aria-live="polite"></p></div></form>' +
         '<p class="np-rodo"' + fa('rodo.klauzula') + '>' + kl + ' <a href="/polityka-prywatnosci/">Polityka prywatności</a>.</p>' +
         '<div class="np-map" data-map="https://www.google.com/maps?q=' + mapq + '&amp;output=embed"><a class="np-btn np-btn-line" href="https://www.google.com/maps/search/?api=1&amp;query=' + mapq + '" rel="noopener" target="_blank">Otwórz ' + esc(f.miasto) + ' w Mapach Google</a> <button type="button" class="np-btn np-btn-line" data-showmap>Pokaż mapę</button></div></div></section>';
     }

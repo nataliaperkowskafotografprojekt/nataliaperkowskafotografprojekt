@@ -33,7 +33,7 @@
             fields: [X('nazwa', 'Nazwa pakietu', 'text', { req: 1 }), AREA('szczegoly', 'Szczegóły (każda linia osobno; pusta linia = odstęp; **pogrubienie**)', { rows: 7 }), X('cena', 'Cena (np. 450 zł)'), X('widoczna', 'Pokazuj na stronie', 'check')].concat(IMGALT('img', 'alt'))
           }]
         },
-        { t: 'Vouchery', sec: 'vouchery', fields: [X('strony.cennik.vouchery.h2', 'Tytuł'), AREA('strony.cennik.vouchery.tekst', 'Tekst', { rows: 6, hint: FMT }), X('strony.cennik.vouchery.btn', 'Tekst przycisku')].concat(IMGALT('strony.cennik.vouchery.img', 'strony.cennik.vouchery.alt')) }
+        { t: 'Vouchery', sec: 'vouchery', fields: [X('strony.cennik.vouchery.h2', 'Tytuł'), AREA('strony.cennik.vouchery.tekst', 'Tekst', { rows: 6, hint: FMT }), X('strony.cennik.vouchery.btn', 'Tekst przycisku')].concat(IMGALT('strony.cennik.vouchery.img', 'strony.cennik.vouchery.alt')), lists: [{ p: 'strony.cennik.vouchery.przyklady', l: 'Przykładowe vouchery', add: '+ Dodaj voucher', name: 'voucher', title: 'nazwa', hide: 'widoczna', sumf: ['cena'], make: function () { return { nazwa: '', opis: '', cena: '', widoczna: true }; }, req: ['nazwa'], fields: [X('nazwa', 'Nazwa vouchera', 'text', { req: 1 }), AREA('opis', 'Krótki opis', { rows: 4 }), X('cena', 'Wartość (np. 350 zł)'), X('widoczna', 'Pokazuj na stronie', 'check')] }] }
       ]
     },
     home: {

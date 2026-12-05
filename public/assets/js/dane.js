@@ -239,7 +239,11 @@
           tekst: 'Szukasz pomysłu na wyjątkowy prezent? Podaruj bliskiej osobie sesję zdjęciową! Voucher możesz przeznaczyć na dowolny pakiet, a obdarowana osoba sama wybierze termin i miejsce. Ja dopasuję sesję do jej stylu.\n\nBon jest ważny 12 miesięcy od daty zakupu i nie podlega wymianie na gotówkę ani zwrotowi. Na życzenie przygotuję ręcznie wykonany voucher w cenie zakupu. Napisz do mnie, a ustalimy szczegóły.',
           btn: 'Zapytaj o voucher',
           img: IMG + 'bony-tlo-prezent-sesja.webp',
-          alt: 'Białe pudełko z czerwoną wstążką — voucher na sesję zdjęciową'
+          alt: 'Białe pudełko z czerwoną wstążką — voucher na sesję zdjęciową',
+          przyklady: [
+            { nazwa: 'Voucher „Chwila”', opis: 'Krótka sesja dla dwojga lub całej rodziny — na urodziny, rocznicę albo bez okazji. Obejmuje 20 zdjęć w wersji elektronicznej.', cena: '350 zł', widoczna: true },
+            { nazwa: 'Voucher „Opowieść”', opis: 'Dłuższa sesja z kilkoma miejscami i zmianami stylizacji — prezent, który zostaje na lata. Obejmuje 80 zdjęć w wersji elektronicznej.', cena: '950 zł', widoczna: true }
+          ]
         }
       },
 

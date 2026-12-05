@@ -4,7 +4,7 @@
   var D = document, W = window, $ = function (s, r) { return (r || D).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || D).querySelectorAll(s)); };
   var CK = 'np_zgoda', t0 = Date.now();
   var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var mq = W.matchMedia ? matchMedia('(max-width:980px)') : { matches: false };
+  var mq = W.matchMedia ? matchMedia('(max-width:700px)') : { matches: false };
 
   /* ---------- API z limitem czasu ---------- */
   function api(path, opt, ms) {
