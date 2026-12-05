@@ -181,22 +181,19 @@ h2.np-ttl{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:.18em}
  .np-tile-img,.np-g-img{transition:transform .6s ease}.np-tile:hover .np-tile-img,.np-g:hover .np-g-img{transform:scale(1.05)}
 }
 
-/* ===== przejście między podstronami: migawka tylko na treści (menu zostaje) ===== */
-.np-col{view-transition-name:np-main}
+/* ===== przejście między podstronami: lekka „migawka” (tylko opacity — bez filtrów i clip-path, które zacinały stronę) ===== */
 .np-side{view-transition-name:np-side}
 @media(prefers-reduced-motion:no-preference){
  @view-transition{navigation:auto}
- ::view-transition-old(root),::view-transition-new(root){animation:none}
+ ::view-transition-group(root){background:#fff;animation-duration:.4s}
+ ::view-transition-old(root){animation:np-out .16s ease-in both}
+ ::view-transition-new(root){animation:np-in .26s ease-out .1s both}
  ::view-transition-group(np-side){animation:none}
- html:active-view-transition-type(np-flip)::view-transition-old(np-main){animation:np-flash .38s cubic-bezier(.3,0,.7,1) both}
- html:active-view-transition-type(np-flip)::view-transition-new(np-main){animation:np-iris .62s cubic-bezier(.7,0,.15,1) .3s both}
- html:active-view-transition-type(np-fade)::view-transition-old(np-main){animation:np-flash-s .3s ease both}
- html:active-view-transition-type(np-fade)::view-transition-new(np-main){animation:np-fi .35s ease .15s both}
+ ::view-transition-old(np-side){display:none}
+ ::view-transition-new(np-side){animation:none}
 }
-@keyframes np-flash{0%{filter:brightness(1);transform:scale(1)}45%{filter:brightness(2.6) contrast(.85);transform:scale(1.015)}100%{filter:brightness(3.2);transform:scale(1.03)}}
-@keyframes np-iris{from{clip-path:circle(0% at 50% 50%);transform:scale(1.07)}to{clip-path:circle(78% at 50% 50%);transform:scale(1)}}
-@keyframes np-flash-s{to{filter:brightness(2.4);opacity:.2}}
-@keyframes np-fi{from{opacity:0}}
+@keyframes np-out{to{opacity:0}}
+@keyframes np-in{from{opacity:0}}
 
 /* ===== responsywność ===== */
 @media(max-width:1180px){.np-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.np-op{flex-basis:calc((100% - 2rem)/2)}.np-cols4{grid-template-columns:repeat(2,minmax(0,1fr))}}
