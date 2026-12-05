@@ -36,14 +36,14 @@ Panel: `/#panel` lub kłódka w menu po lewej (na dole). Każdy blok ma podgląd
 | Opinie | `/#opinie` — karuzela ze strzałkami |
 | Portfolio → Dzieci / Rodzina, Kobieta, Pary, Ciąża, Lifestyle | `/portfolio/<kategoria>/` — galeria 5 kolumn (powiększanie zdjęć) + edytowalny tekst SEO pod spodem (`# ` nagłówek, `## ` śródtytuł, `---` linia) |
 | Portfolio → strona przeglądowa | `/portfolio/` — 5 kafelków |
-| Cennik i vouchery | `/cennik/` — tekst „Oferta fotograficzna”, 3 pakiety, sekcja Vouchery (tekst + zdjęcie) |
+| Cennik i vouchery | `/cennik/` — tekst „Oferta fotograficzna”, 3 pakiety, sekcja Vouchery (tekst + zdjęcie + 2 przykładowe vouchery, edytowalne) |
 | Regulamin, FAQ | `/regulamin/` — regulamin, pod nim FAQ rozwijane „+” (JSON-LD `FAQPage` tylko dla odpowiedzi oznaczonych jako potwierdzone) |
 | Kontakt i formularz | `/kontakt/` — tekst u góry, formularz (Imię, Nazwisko, E-mail, Wiadomość) na szarym panelu |
 | Blog | `/blog/` + `/blog/<tytul>/` — wpisy z datą publikacji „od”, wstrzymywaniem; własny adres i wpis w sitemap.xml |
 | O mnie | `/o-mnie/` — zdjęcie po lewej, tekst i cytat po prawej |
 | Logo i wygląd, Dane firmy i RODO, Menu strony, SEO, Piksel Facebooka, Wersje językowe, Hasło, Kopia | ustawienia |
 
-Menu po lewej jest widoczne na każdej podstronie (na telefonie: przycisk „Menu” w górnym pasku). Kolejność: Home, Portfolio (rozwijane: 5 kategorii), Cennik, Regulamin, Kontakt, Blog, O mnie.
+Menu po lewej jest widoczne na każdej podstronie (od 701 px szerokości stale rozwinięte; poniżej, na telefonie, przycisk „Menu” w górnym pasku). Kolejność: Home, Portfolio (rozwijane: 5 kategorii), Cennik, Regulamin, Kontakt, Blog, O mnie.
 
 **Blog i serwer:** wpisy dodane w panelu nie mają plików statycznych — strona wpisu i `sitemap.xml` powstają w `functions/_middleware.js` (SSR). Trzeba więc wdrożenia przez Git z włączonymi Functions (jak panel). Wstrzymany lub zaplanowany wpis zwraca 404.
 
