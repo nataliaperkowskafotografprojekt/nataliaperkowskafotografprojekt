@@ -7,162 +7,93 @@
   var plus = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   var slug = function (s) { return String(s || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sekcja'; };
   var IMGALT = function (img, alt) { return [X(img, 'Zdjęcie', 'img'), X(alt, 'Opis zdjęcia (alt) — co przedstawia, dla czytników ekranu i Google', 'text', { max: 140 })]; };
-  var FMT = 'Formatowanie: *kursywa* (kolor akcentu), **pogrubienie**, pusta linia = nowy akapit.';
+  var FMT = 'Formatowanie: *kursywa*, **pogrubienie**, pusta linia = nowy akapit. Wiersz zaczynający się od „# ” to nagłówek sekcji, od „## ” — śródtytuł, a wiersz „---” daje cienką linię.';
 
-  window.NP_SCHEMA = {
-    nav: [
-      { g: 'Przegląd', items: [['pulpit', 'Pulpit']] },
-      { g: 'Treści czasowe', items: [['aktualnosci', 'Aktualności']] },
-      { g: 'Oferta', items: [['oferta', 'Oferta i pakiety'], ['cennik', 'Cennik']] },
-      { g: 'Wizerunek', items: [['home', 'Strona główna'], ['o-mnie', 'O mnie'], ['portfolio', 'Galeria / portfolio'], ['wyglad', 'Logo i wygląd']] },
-      { g: 'Zaufanie', items: [['opinie', 'Opinie klientów'], ['faq', 'Najczęstsze pytania']] },
-      { g: 'Firma', items: [['bony', 'Bony / vouchery'], ['regulamin', 'Regulamin'], ['kontakt', 'Kontakt i formularz'], ['dane', 'Dane firmy i RODO']] },
-      { g: 'Ustawienia', items: [['sekcje', 'Sekcje strony i menu'], ['seo', 'SEO (tytuły i opisy)'], ['piksel', 'Piksel Facebooka i integracje'], ['jezyki', 'Wersje językowe'], ['haslo', 'Zmiana hasła'], ['kopia', 'Kopia zapasowa']] }
-    ],
-    pages: {
-      aktualnosci: {
-        t: 'Aktualności', d: 'Wpisy z datami „pokazuj od / do”. Na stronie widać tylko aktywne; po terminie znikają same i zostają tu jako archiwum.', page: 'aktualnosci',
-        blocks: [{ t: 'Nagłówek podstrony', sec: 'start', fields: [X('strony.aktualnosci.tlo.h1', 'Nagłówek (H1)'), X('strony.aktualnosci.tlo.wstep', 'Krótkie wprowadzenie')] }, {
-          t: 'Wpisy', sec: 'start', lists: [{
-            p: 'strony.aktualnosci.wpisy', l: 'Aktualności', add: '+ Dodaj aktualność', name: 'aktualność', title: 'tytul', thumb: 'img', status: true, newTop: true, filters: true,
-            make: function () { return { tytul: '', tresc: '', data: today(), od: today(), 'do': plus(14), wstrzymaj: false, pasek: false, img: '', alt: '' }; }, req: ['tytul', 'tresc'],
-            fields: [X('tytul', 'Tytuł', 'text', { req: 1 }), AREA('tresc', 'Treść', { hint: FMT, req: 1 }), X('data', 'Data wpisu', 'date'), X('od', 'Pokazuj od', 'date'), X('do', 'Pokazuj do (puste = bez końca)', 'date'), X('wstrzymaj', 'Wstrzymaj (ukryj na stronie)', 'check'), X('pasek', 'Pokaż też na górnym pasku komunikatów', 'check')].concat(IMGALT('img', 'alt'))
-          }]
+  var PFN = [['pf-dzieci-rodzina', 'Dzieci / Rodzina'], ['pf-kobieta', 'Kobieta'], ['pf-pary', 'Pary'], ['pf-ciaza', 'Ciąża'], ['pf-lifestyle', 'Lifestyle']];
+  var pages = {
+    blog: {
+      t: 'Blog', d: 'Wpisy bloga. Każdy ma własny adres (/blog/tytul/) i trafia do mapy strony dla Google. Ustaw datę „Pokazuj od”, aby wpis pojawił się sam w wybranym dniu.', page: 'blog',
+      blocks: [{ t: 'Nagłówek podstrony', sec: 'start', fields: [X('strony.blog.tlo.h1', 'Nagłówek (H1)'), AREA('strony.blog.tlo.wstep', 'Krótkie wprowadzenie', { rows: 2 })] }, {
+        t: 'Wpisy', sec: 'start', lists: [{
+          p: 'strony.blog.wpisy', l: 'Wpisy bloga', add: '+ Dodaj wpis', name: 'wpis', title: 'tytul', thumb: 'img', status: true, newTop: true,
+          make: function () { return { tytul: '', slug: '', skrot: '', tresc: '', data: today(), od: today(), wstrzymaj: false, img: '', alt: '' }; }, req: ['tytul', 'tresc'],
+          before: function (it, all) { if (!it.slug) { var b = slug(it.tytul), id = b, n = 2; while (all.some(function (x) { return x !== it && x.slug === id; })) id = b + '-' + n++; it.slug = id; } },
+          fields: [X('tytul', 'Tytuł', 'text', { req: 1 }), AREA('skrot', 'Krótki opis na liście i w Google (1–2 zdania)', { rows: 2, max: 170 }), AREA('tresc', 'Treść wpisu', { hint: FMT, req: 1, rows: 14 }), X('data', 'Data wpisu', 'date'), X('od', 'Opublikuj od (data)', 'date'), X('wstrzymaj', 'Wstrzymaj (ukryj na stronie)', 'check')].concat(IMGALT('img', 'alt'))
         }]
-      },
-      oferta: {
-        t: 'Oferta i pakiety', d: 'Rodzaje sesji i pakiety ze zdjęciami. Ceny pakietów edytujesz w Cenniku.', page: 'oferta',
-        blocks: [
-          { t: 'Pierwszy ekran', sec: 'start', fields: [X('strony.oferta.hero.nad', 'Nadtytuł'), X('strony.oferta.hero.h1', 'Nagłówek (H1)'), AREA('strony.oferta.hero.tekst', 'Wprowadzenie', { rows: 2 }), BG('strony.oferta.hero.bg')] },
-          {
-            t: 'Rodzaje sesji', sec: 'portretowe', lists: [{
-              p: 'strony.oferta.kategorie', l: 'Rodzaje sesji', add: '+ Dodaj rodzaj sesji', name: 'rodzaj sesji', title: 'nazwa', thumb: 'img', hide: 'widoczna', secOf: function (it) { return it.id; },
-              make: function () { return { id: '', nazwa: '', opis: '', img: '', alt: '', widoczna: true }; }, req: ['nazwa', 'img'], before: function (it, all) { if (!it.id) { var b = slug(it.nazwa), id = b, n = 2; while (all.some(function (x) { return x.id === id; })) id = b + '-' + n++; it.id = id; } },
-              fields: [X('nazwa', 'Nazwa', 'text', { req: 1 }), AREA('opis', 'Krótki opis'), X('widoczna', 'Pokazuj na stronie', 'check')].concat(IMGALT('img', 'alt'))
-            }]
-          },
-          {
-            t: 'Pakiety (karty ze zdjęciem)', sec: 'pakiety', fields: [X('strony.oferta.pakietyH2', 'Tytuł sekcji'), AREA('strony.oferta.pakietyWstep', 'Wprowadzenie', { rows: 2 })], lists: [{
-              p: 'pakiety', l: 'Pakiety', add: '+ Dodaj pakiet', name: 'pakiet', title: 'nazwa', thumb: 'img', hide: 'widoczna', sumf: ['czas', 'cena'],
-              make: function () { return { nazwa: '', opis: '', czas: '[DO UZUPEŁNIENIA]', zdjecia: '[DO UZUPEŁNIENIA]', cena: '[DO UZUPEŁNIENIA]', img: '', alt: '', widoczna: true }; }, req: ['nazwa'],
-              fields: [X('nazwa', 'Nazwa pakietu', 'text', { req: 1 }), AREA('opis', 'Opis'), X('czas', 'Czas sesji'), X('zdjecia', 'Liczba zdjęć'), X('cena', 'Cena (np. 450 zł)'), X('widoczna', 'Pokazuj na stronie', 'check')].concat(IMGALT('img', 'alt'))
-            }]
-          },
-          { t: 'Gdzie odbywają się sesje', sec: 'gdzie', fields: [X('strony.oferta.gdzie.h2', 'Tytuł'), AREA('strony.oferta.gdzie.tekst', 'Tekst'), X('strony.oferta.gdzie.btn', 'Tekst przycisku'), BG('strony.oferta.gdzie.bg')] }
-        ]
-      },
-      cennik: {
-        t: 'Cennik', d: 'Każda kategoria to osobna tabela na stronie. Klienci mają od razu znaleźć ceny.', page: 'cennik',
-        blocks: [
-          { t: 'Pierwszy ekran', sec: 'start', fields: [X('strony.cennik.hero.nad', 'Nadtytuł'), X('strony.cennik.hero.h1', 'Nagłówek (H1)'), AREA('strony.cennik.hero.tekst', 'Wprowadzenie', { rows: 2 }), BG('strony.cennik.hero.bg')] },
-          {
-            t: 'Tabele cen', sec: 'ceny', fields: [X('strony.cennik.tabele.h2', 'Tytuł sekcji'), AREA('strony.cennik.uwaga', 'Uwaga pod cennikiem')], lists: [{
-              p: 'strony.cennik.pozycje', l: 'Pozycje cennika', add: '+ Dodaj pozycję', name: 'pozycję', title: 'nazwa', hide: 'widoczna', sumf: ['kat', 'czas', 'cena'],
-              make: function () { return { kat: 'Pakiety sesji', nazwa: '', dopisek: '', czas: '', cena: '', widoczna: true }; }, req: ['nazwa'],
-              fields: [X('kat', 'Kategoria (każda = osobna tabela)', 'text', { req: 1, datalist: 'kat' }), X('nazwa', 'Nazwa', 'text', { req: 1 }), X('dopisek', 'Dopisek (co zawiera)'), X('czas', 'Czas'), X('cena', 'Cena (np. od 450 zł)'), X('widoczna', 'Pokazuj na stronie', 'check')]
-            }]
-          }
-        ]
-      },
-      home: {
-        t: 'Strona główna', d: 'Wszystkie ekrany strony głównej: teksty, zdjęcia w tle i punkty „Dlaczego warto?”.', page: 'home',
-        blocks: [
-          { t: 'Pierwszy ekran', sec: 'start', fields: [X('strony.home.hero.nad', 'Nadtytuł'), X('strony.home.hero.h1', 'Nagłówek główny (H1)'), X('strony.home.hero.haslo', 'Hasło'), X('strony.home.hero.btn', 'Tekst przycisku'), BG('strony.home.hero.bg')] },
-          { t: 'O mnie (skrót)', sec: 'o-mnie', fields: [X('strony.home.intro.h2', 'Tytuł'), AREA('strony.home.intro.tekst', 'Krótki tekst'), AREA('strony.home.intro.wiecej', 'Tekst w oknie „Czytaj więcej”', { hint: FMT }), X('strony.home.intro.btn', 'Tekst przycisku'), BG('strony.home.intro.bg')] },
-          { t: 'Rodzaje sesji (kafelki)', sec: 'sesje', fields: [X('strony.home.rodzaje.h2', 'Tytuł'), X('strony.home.rodzaje.btn', 'Tekst przycisku'), BG('strony.home.rodzaje.bg')], note: 'Kafelki biorą nazwy i zdjęcia z podstrony „Oferta i pakiety”.' },
-          {
-            t: 'Dlaczego warto?', sec: 'dlaczego-warto', fields: [X('strony.home.dlaczego.h2', 'Tytuł sekcji'), BG('strony.home.dlaczego.bg')], lists: [{
-              p: 'strony.home.dlaczego.elementy', l: 'Punkty', add: '+ Dodaj punkt', name: 'punkt', title: 'tytul', make: function () { return { tytul: '', tekst: '' }; }, req: ['tytul', 'tekst'],
-              fields: [X('tytul', 'Tytuł', 'text', { req: 1 }), AREA('tekst', 'Opis (pierwsze zdanie widać na karcie, całość w oknie)', { req: 1, rows: 6 })]
-            }]
-          },
-          { t: 'Instagram', sec: 'instagram', fields: [X('strony.home.insta.h2', 'Tytuł'), AREA('strony.home.insta.tekst', 'Tekst', { rows: 2 }), X('strony.home.insta.btn', 'Tekst przycisku'), BG('strony.home.insta.bg')], note: 'Najnowsze zdjęcia pojawiają się automatycznie, gdy na serwerze ustawiony jest token Instagrama (instrukcja w README).' },
-          { t: 'Zaproszenie do kontaktu', sec: 'kontakt', fields: [X('strony.home.cta.h2', 'Tytuł'), AREA('strony.home.cta.tekst', 'Tekst', { rows: 2 }), X('strony.home.cta.btn', 'Tekst przycisku'), BG('strony.home.cta.bg')] }
-        ]
-      },
-      'o-mnie': {
-        t: 'O mnie', d: 'Teksty i zdjęcia podstrony „O mnie”.', page: 'o-mnie',
-        blocks: [
-          { t: 'Pierwszy ekran', sec: 'start', fields: [X('strony.o-mnie.hero.nad', 'Nadtytuł'), X('strony.o-mnie.hero.h1', 'Nagłówek (H1)'), X('strony.o-mnie.hero.haslo', 'Podpis'), BG('strony.o-mnie.hero.bg')] },
-          { t: 'Moja misja', sec: 'misja', fields: [X('strony.o-mnie.misja.h2', 'Tytuł'), AREA('strony.o-mnie.misja.tekst', 'Tekst', { hint: FMT, rows: 6 }), BG('strony.o-mnie.misja.bg')] },
-          {
-            t: 'Jak pracuję (wartości)', sec: 'jak-pracuje', fields: [X('strony.o-mnie.styl.h2', 'Tytuł'), AREA('strony.o-mnie.styl.tekst', 'Wprowadzenie', { rows: 3 }), BG('strony.o-mnie.styl.bg')], lists: [{
-              p: 'strony.o-mnie.styl.wartosci', l: 'Wartości', add: '+ Dodaj wartość', name: 'wartość', title: 'tytul', make: function () { return { tytul: '', opis: '' }; }, req: ['tytul'],
-              fields: [X('tytul', 'Tytuł', 'text', { req: 1 }), AREA('opis', 'Opis (opcjonalnie)', { rows: 3 })]
-            }]
-          },
-          { t: 'Dlaczego klienci mnie wybierają', sec: 'dlaczego-ja', fields: [X('strony.o-mnie.dlaczego.h2', 'Tytuł'), AREA('strony.o-mnie.dlaczego.tekst', 'Tekst', { rows: 4 }), BG('strony.o-mnie.dlaczego.bg')] },
-          { t: 'Gdzie fotografuję', sec: 'gdzie', fields: [X('strony.o-mnie.gdzie.h2', 'Tytuł'), AREA('strony.o-mnie.gdzie.tekst', 'Tekst', { rows: 4 }), X('strony.o-mnie.gdzie.btn', 'Tekst przycisku'), BG('strony.o-mnie.gdzie.bg')] }
-        ]
-      },
-      portfolio: {
-        t: 'Galeria / portfolio', d: 'Zdjęcia w pełnoekranowym sliderze. Kategorie tworzą filtry nad galerią.', page: 'portfolio',
-        blocks: [
-          { t: 'Pierwszy ekran', sec: 'start', fields: [X('strony.portfolio.hero.nad', 'Nadtytuł'), X('strony.portfolio.hero.h1', 'Nagłówek (H1)'), AREA('strony.portfolio.hero.tekst', 'Wprowadzenie', { rows: 2 }), BG('strony.portfolio.hero.bg')] },
-          {
-            t: 'Kategorie galerii', sec: 'galeria', lists: [{
-              p: 'strony.portfolio.kategorie', l: 'Kategorie', add: '+ Dodaj kategorię', name: 'kategorię', title: 'nazwa', make: function () { return { nazwa: '' }; }, req: ['nazwa'], renameKey: 'nazwa',
-              after: function (st, old, nw) { if (old && old.nazwa && nw.nazwa !== old.nazwa) (st.strony.portfolio.zdjecia || []).forEach(function (z) { if (z.kat === old.nazwa) z.kat = nw.nazwa; }); },
-              fields: [X('nazwa', 'Nazwa kategorii', 'text', { req: 1 })]
-            }]
-          },
-          {
-            t: 'Zdjęcia w galerii', sec: 'galeria', fields: [X('strony.portfolio.galeria.h2', 'Tytuł galerii')], lists: [{
-              p: 'strony.portfolio.zdjecia', l: 'Zdjęcia', add: '+ Dodaj zdjęcie', name: 'zdjęcie', title: 'podpis', thumb: 'img', hide: 'widoczna', sumf: ['kat'], newTop: true,
-              make: function () { return { img: '', alt: '', kat: '', podpis: '', widoczna: true }; }, req: ['img'],
-              fields: IMGALT('img', 'alt').map(function (f) { if (f.t === 'img') f.req = 1; return f; }).concat([X('kat', 'Kategoria', 'sel', { opts: 'kategorie' }), X('podpis', 'Podpis (opcjonalnie)'), X('widoczna', 'Pokazuj na stronie', 'check')])
-            }]
-          }
-        ]
-      },
-      opinie: {
-        t: 'Opinie klientów', d: 'Lista startuje pusta — dodawaj wyłącznie prawdziwe opinie. Gdy dodasz pierwszą, strona „Opinie” pojawi się w menu.', page: 'opinie',
-        blocks: [{ t: 'Nagłówek podstrony', sec: 'start', fields: [X('strony.opinie.tlo.h1', 'Nagłówek (H1)'), X('strony.opinie.tlo.wstep', 'Wprowadzenie'), X('strony.opinie.linkGoogle', 'Link do opinii w Google (opcjonalnie)', 'url')] }, {
-          t: 'Opinie', sec: 'start', lists: [{
-            p: 'strony.opinie.lista', l: 'Opinie', add: '+ Dodaj opinię', name: 'opinię', title: 'autor', hide: 'widoczna', sumf: ['usluga'], make: function () { return { autor: '', usluga: '', ocena: 5, tresc: '', widoczna: true }; }, req: ['autor', 'tresc'],
-            fields: [X('autor', 'Autor (np. imię)', 'text', { req: 1 }), X('usluga', 'Rodzaj sesji (opcjonalnie)'), X('ocena', 'Ocena (gwiazdki)', 'sel', { opts: [[5, '5 gwiazdek'], [4, '4 gwiazdki'], [3, '3 gwiazdki']], num: 1 }), AREA('tresc', 'Treść opinii', { req: 1, rows: 5 }), X('widoczna', 'Pokazuj na stronie', 'check')]
+      }]
+    },
+    cennik: {
+      t: 'Cennik', d: 'Tekst wstępny, trzy pakiety i sekcja voucherów.', page: 'cennik',
+      blocks: [
+        { t: 'Oferta fotograficzna (tekst wstępny)', sec: 'start', fields: [X('strony.cennik.tlo.h1', 'Nagłówek (H1)'), AREA('strony.cennik.tlo.tekst', 'Tekst', { rows: 7, hint: FMT })] },
+        {
+          t: 'Dostępne pakiety', sec: 'pakiety', fields: [X('strony.cennik.pakiety.h2', 'Tytuł sekcji'), X('strony.cennik.pakiety.btn', 'Tekst przycisku pod pakietem'), AREA('strony.cennik.uwaga', 'Uwaga pod pakietami', { rows: 2 })], lists: [{
+            p: 'pakiety', l: 'Pakiety', add: '+ Dodaj pakiet', name: 'pakiet', title: 'nazwa', thumb: 'img', hide: 'widoczna', sumf: ['cena'],
+            make: function () { return { nazwa: '', szczegoly: '', cena: '[DO UZUPEŁNIENIA]', img: '', alt: '', widoczna: true }; }, req: ['nazwa'],
+            fields: [X('nazwa', 'Nazwa pakietu', 'text', { req: 1 }), AREA('szczegoly', 'Szczegóły (każda linia osobno; pusta linia = odstęp; **pogrubienie**)', { rows: 7 }), X('cena', 'Cena (np. 450 zł)'), X('widoczna', 'Pokazuj na stronie', 'check')].concat(IMGALT('img', 'alt'))
           }]
-        }]
-      },
-      faq: {
-        t: 'Najczęstsze pytania', d: 'Pytania i odpowiedzi. Zaznacz „Odpowiedź potwierdzona”, gdy tekst jest ostateczny — tylko takie trafią do danych strukturalnych dla Google.', page: 'faq',
-        blocks: [{ t: 'Nagłówek podstrony', sec: 'start', fields: [X('strony.faq.tlo.h1', 'Nagłówek (H1)'), X('strony.faq.tlo.wstep', 'Wprowadzenie')] }, {
-          t: 'Pytania i odpowiedzi', sec: 'start', lists: [{
-            p: 'strony.faq.pytania', l: 'Pytania', add: '+ Dodaj pytanie', name: 'pytanie', title: 'q', hide: 'widoczna', make: function () { return { q: '', a: '', ok: false, widoczna: true }; }, req: ['q', 'a'],
-            fields: [X('q', 'Pytanie', 'text', { req: 1 }), AREA('a', 'Odpowiedź', { req: 1, rows: 6, hint: FMT }), X('ok', 'Odpowiedź potwierdzona (uwzględnij w danych strukturalnych FAQPage)', 'check'), X('widoczna', 'Pokazuj na stronie', 'check')]
+        },
+        { t: 'Vouchery', sec: 'vouchery', fields: [X('strony.cennik.vouchery.h2', 'Tytuł'), AREA('strony.cennik.vouchery.tekst', 'Tekst', { rows: 6, hint: FMT }), X('strony.cennik.vouchery.btn', 'Tekst przycisku')].concat(IMGALT('strony.cennik.vouchery.img', 'strony.cennik.vouchery.alt')) }
+      ]
+    },
+    home: {
+      t: 'Strona główna', d: 'Duży slider ze zdjęciami, sekcja „Dlaczego warto?” oraz opinie.', page: 'home',
+      blocks: [
+        {
+          t: 'Slider ze zdjęciami', sec: 'start', fields: [X('strony.home.slider.h1', 'Nagłówek na zdjęciu (H1)'), X('strony.home.slider.podpis', 'Podpis pod nagłówkiem'), X('strony.home.slider.auto', 'Zmieniaj zdjęcia automatycznie', 'check'), X('strony.home.slider.sek', 'Co ile sekund (3–15)', 'number')], lists: [{
+            p: 'strony.home.slider.zdjecia', l: 'Zdjęcia w sliderze', add: '+ Dodaj zdjęcie', name: 'zdjęcie', title: 'alt', thumb: 'img', hide: 'widoczna',
+            make: function () { return { img: '', alt: '', widoczna: true }; }, req: ['img'], fields: IMGALT('img', 'alt').map(function (f) { if (f.t === 'img') f.req = 1; return f; }).concat([X('widoczna', 'Pokazuj na stronie', 'check')])
+          }], note: 'Zalecane ok. 6 zdjęć poziomych (min. 1600 px szerokości). Na telefonie slider można przesuwać palcem.'
+        },
+        {
+          t: 'Dlaczego warto?', sec: 'dlaczego-warto', fields: [X('strony.home.dlaczego.h2', 'Tytuł sekcji')], lists: [{
+            p: 'strony.home.dlaczego.elementy', l: 'Kolumny', add: '+ Dodaj kolumnę', name: 'kolumnę', title: 'tytul', make: function () { return { tytul: '', tekst: '' }; }, req: ['tytul', 'tekst'],
+            fields: [X('tytul', 'Tytuł', 'text', { req: 1 }), AREA('tekst', 'Opis', { req: 1, rows: 6 })]
           }]
-        }]
-      },
-      bony: {
-        t: 'Bony / vouchery', d: 'Informacje o voucherach podarunkowych.', page: 'bony',
-        blocks: [
-          { t: 'Pierwszy ekran', sec: 'start', fields: [X('strony.bony.hero.nad', 'Nadtytuł'), X('strony.bony.hero.h1', 'Nagłówek (H1)'), AREA('strony.bony.hero.tekst', 'Wprowadzenie', { rows: 2 }), BG('strony.bony.hero.bg')] },
-          {
-            t: 'Jak działa voucher', sec: 'warunki', fields: [X('strony.bony.warunki.h2', 'Tytuł'), AREA('strony.bony.warunki.wstep', 'Wprowadzenie', { rows: 2 }), X('strony.bony.warunki.btn', 'Tekst przycisku'), BG('strony.bony.warunki.bg')], lists: [{
-              p: 'strony.bony.warunki.punkty', l: 'Warunki vouchera', add: '+ Dodaj punkt', name: 'punkt', title: 'tekst', hide: 'widoczna', make: function () { return { tekst: '', widoczna: true }; }, req: ['tekst'], fields: [AREA('tekst', 'Treść punktu', { req: 1, rows: 3 }), X('widoczna', 'Pokazuj na stronie', 'check')]
-            }]
-          }
-        ]
-      },
-      regulamin: {
-        t: 'Regulamin', d: 'Regulamin sesji zdjęciowej. Wklej tutaj tekst ze starej strony. Śródtytuł: wiersz zaczynający się od „## ”.', page: 'regulamin',
-        blocks: [{ t: 'Treść regulaminu', sec: 'start', fields: [X('strony.regulamin.tlo.h1', 'Nagłówek (H1)'), AREA('strony.regulamin.tekst', 'Treść regulaminu', { rows: 20, hint: FMT + ' Śródtytuł: „## 1. Tytuł”.' }), X('strony.regulamin.aktualizacja', 'Data ostatniej aktualizacji (opcjonalnie)')] }]
-      },
-      kontakt: {
-        t: 'Kontakt i formularz', d: 'Dane kontaktowe i opcje wyboru w formularzu. Zmiana telefonu lub e-maila aktualizuje wszystkie przyciski, stopkę i dane dla Google.', page: 'kontakt',
-        blocks: [
-          { t: 'Nagłówek podstrony', sec: 'start', fields: [X('strony.kontakt.tlo.h1', 'Nagłówek (H1)'), AREA('strony.kontakt.tlo.wstep', 'Wprowadzenie', { rows: 2 }), BG('strony.kontakt.tlo.bg')] },
-          { t: 'Dane kontaktowe', sec: 'start', fields: [X('firma.tel', 'Telefon (format +48600100200, bez spacji)', 'text', { pattern: '^\\+?\\d{9,15}$' }), X('firma.telTxt', 'Telefon — jak wyświetlać (np. +48 600 100 200)'), X('firma.email', 'E-mail (tu trafiają też wiadomości z formularza)', 'email'), X('firma.ig', 'Instagram — link', 'url'), X('firma.igNazwa', 'Instagram — nazwa (np. @nazwa)'), X('firma.fb', 'Facebook — link', 'url'), X('firma.gbp', 'Profil Firmy w Google — link (opcjonalnie)', 'url'), X('firma.miasto', 'Miasto'), AREA('firma.obszar', 'Obszar działania', { rows: 2 }), X('firma.mapaZapytanie', 'Miejsce na mapie Google (np. samo miasto)')] },
-          { t: 'Opcje „Rodzaj sesji” w formularzu', sec: 'formularz', lists: [{ p: 'strony.kontakt.tematy', l: 'Rodzaje sesji w formularzu', add: '+ Dodaj opcję', name: 'opcję', title: 'nazwa', make: function () { return { nazwa: '' }; }, req: ['nazwa'], fields: [X('nazwa', 'Nazwa', 'text', { req: 1 })] }] }
-        ]
-      },
-      wyglad: {
-        t: 'Logo i wygląd', d: 'Logo klientki oraz efekty strony.', page: 'home',
-        blocks: [
-          { t: 'Logo', sec: 'start', note: 'Logo bez przerysowywania. Wgraj wersję jasną (na ciemne tło — nagłówek i stopka) i ciemną (na jasne tło — panel). Najlepiej plik PNG z przezroczystym tłem, min. 600 px szerokości.', fields: [X('firma.logoJasne', 'Logo — wersja jasna (na ciemne tło)', 'img'), X('firma.logoCiemne', 'Logo — wersja ciemna (na jasne tło)', 'img')] },
-          { t: 'Efekty', sec: 'start', fields: [X('wyglad.kropki', 'Kropki nawigacji z boku (włącz / wyłącz)', 'check'), X('wyglad.animacje', 'Animacje przy przewijaniu i gradient (włącz / wyłącz)', 'check')], note: 'Przejścia między podstronami (obrót karty 3D) wyłączają się automatycznie u osób z ustawieniem „ogranicz ruch”.' }
-        ]
-      },
+        }
+      ]
+    },
+    opinie: {
+      t: 'Opinie klientów', d: 'Opinie z karuzeli na stronie głównej. Dodawaj wyłącznie prawdziwe opinie za zgodą autorów.', page: 'home',
+      blocks: [{ t: 'Opinie', sec: 'opinie', fields: [X('strony.home.opinie.h2', 'Tytuł sekcji'), X('strony.home.opinie.linkGoogle', 'Link do opinii w Google (opcjonalnie)', 'url')], lists: [{
+        p: 'strony.home.opinie.lista', l: 'Opinie', add: '+ Dodaj opinię', name: 'opinię', title: 'autor', hide: 'widoczna', sumf: ['usluga'], make: function () { return { autor: '', usluga: '', ocena: 5, tresc: '', widoczna: true }; }, req: ['autor', 'tresc'],
+        fields: [X('autor', 'Autor (np. imię)', 'text', { req: 1 }), X('usluga', 'Rodzaj sesji (opcjonalnie)'), AREA('tresc', 'Treść opinii', { req: 1, rows: 5 }), X('widoczna', 'Pokazuj na stronie', 'check')]
+      }] }]
+    },
+    'o-mnie': {
+      t: 'O mnie', d: 'Zdjęcie po lewej, tekst po prawej.', page: 'o-mnie',
+      blocks: [{ t: 'Kilka słów o mnie', sec: 'start', fields: [X('strony.o-mnie.h1', 'Nagłówek (H1)'), X('strony.o-mnie.cytat', 'Cytat (kursywą pod nagłówkiem)'), AREA('strony.o-mnie.tekst', 'Tekst', { rows: 12, hint: FMT })].concat(IMGALT('strony.o-mnie.img', 'strony.o-mnie.alt')) }]
+    },
+    portfolio: {
+      t: 'Portfolio — strona przeglądowa', d: 'Strona z kafelkami pięciu kategorii. Zdjęcia i teksty edytujesz w poszczególnych kategoriach (menu po lewej).', page: 'portfolio',
+      blocks: [{ t: 'Nagłówek podstrony', sec: 'start', fields: [X('strony.portfolio.tlo.h1', 'Nagłówek (H1)'), AREA('strony.portfolio.tlo.wstep', 'Wprowadzenie', { rows: 2 })] }]
+    },
+    regulamin: {
+      t: 'Regulamin', d: 'Regulamin sesji zdjęciowej. Śródtytuł: wiersz zaczynający się od „## ”.', page: 'regulamin',
+      blocks: [{ t: 'Treść regulaminu', sec: 'start', fields: [X('strony.regulamin.tlo.h1', 'Nagłówek (H1)'), AREA('strony.regulamin.tekst', 'Treść regulaminu', { rows: 20, hint: FMT }), X('strony.regulamin.aktualizacja', 'Data ostatniej aktualizacji (opcjonalnie)')] }]
+    },
+    faq: {
+      t: 'FAQ (pod regulaminem)', d: 'Pytania i odpowiedzi rozwijane po kliknięciu „+”. Zaznacz „Odpowiedź potwierdzona”, gdy tekst jest ostateczny — tylko takie trafią do danych strukturalnych dla Google.', page: 'regulamin',
+      blocks: [{ t: 'Pytania i odpowiedzi', sec: 'faq', fields: [X('strony.regulamin.faq.h2', 'Tytuł sekcji')], lists: [{
+        p: 'strony.regulamin.faq.pytania', l: 'Pytania', add: '+ Dodaj pytanie', name: 'pytanie', title: 'q', hide: 'widoczna', make: function () { return { q: '', a: '', ok: false, widoczna: true }; }, req: ['q', 'a'],
+        fields: [X('q', 'Pytanie', 'text', { req: 1 }), AREA('a', 'Odpowiedź', { req: 1, rows: 6, hint: FMT }), X('ok', 'Odpowiedź potwierdzona (uwzględnij w danych strukturalnych FAQPage)', 'check'), X('widoczna', 'Pokazuj na stronie', 'check')]
+      }] }]
+    },
+    kontakt: {
+      t: 'Kontakt i formularz', d: 'Tekst nad formularzem i dane kontaktowe. Zmiana telefonu lub e-maila aktualizuje stopkę, przyciski i dane dla Google. Wiadomości z formularza trafiają na adres e-mail poniżej.', page: 'kontakt',
+      blocks: [
+        { t: 'Tekst na górze', sec: 'start', fields: [X('strony.kontakt.tlo.h1', 'Nagłówek (H1)'), AREA('strony.kontakt.tlo.tekst', 'Tekst', { rows: 6, hint: FMT })] },
+        { t: 'Dane kontaktowe', sec: 'start', fields: [X('firma.tel', 'Telefon (format +48600100200, bez spacji)', 'text', { pattern: '^\\+?\\d{9,15}$' }), X('firma.telTxt', 'Telefon — jak wyświetlać (np. +48 600 100 200)'), X('firma.email', 'E-mail (tu trafiają też wiadomości z formularza)', 'email'), X('firma.ig', 'Instagram — link', 'url'), X('firma.igNazwa', 'Instagram — nazwa (np. @nazwa)'), X('firma.fb', 'Facebook — link', 'url'), X('firma.gbp', 'Profil Firmy w Google — link (opcjonalnie)', 'url'), X('firma.miasto', 'Miasto'), AREA('firma.obszar', 'Obszar działania', { rows: 2 }), X('firma.mapaZapytanie', 'Miejsce na mapie Google (np. samo miasto)')] },
+        { t: 'Informacja RODO pod formularzem', sec: 'formularz', fields: [AREA('rodo.klauzula', 'Treść klauzuli informacyjnej', { rows: 8, hint: 'Znaczniki {administrator}, {adres}, {nip} zastępowane są danymi z „Dane firmy i RODO”.' })] }
+      ]
+    },
+    wyglad: {
+      t: 'Logo i wygląd', d: 'Logo klientki oraz efekty strony.', page: 'home',
+      blocks: [
+        { t: 'Logo', sec: 'start', note: 'Logo bez przerysowywania. Logo w menu bocznym (jasne tło) to wersja ciemna. Najlepiej plik PNG z przezroczystym tłem, min. 600 px szerokości.', fields: [X('firma.logoCiemne', 'Logo — wersja ciemna (menu boczne, panel)', 'img'), X('firma.logoJasne', 'Logo — wersja jasna (na ciemne tło, rezerwowa)', 'img')] },
+        { t: 'Efekty', sec: 'start', fields: [X('wyglad.animacje', 'Animacje przy przewijaniu (włącz / wyłącz)', 'check')], note: 'Przejścia między podstronami (efekt migawki) wyłączają się automatycznie u osób z ustawieniem „ogranicz ruch”.' }
+      ]
+    },
       dane: {
         t: 'Dane firmy i RODO', d: 'Dane administratora i klauzula informacyjna pod formularzem. Wpisz brakujące dane: adres i NIP.', page: 'kontakt',
         blocks: [
@@ -174,11 +105,33 @@
         t: 'Piksel Facebooka i integracje', d: 'Piksel Meta ładuje się wyłącznie po zgodzie odwiedzającego z banera cookies.', page: 'home',
         blocks: [
           { t: 'Piksel Facebooka (Meta)', sec: 'start', fields: [X('integracje.fbPixelId', 'ID Piksela (15–16 cyfr)', 'text', { pattern: '^\\d{15,16}$', ph: 'np. 123456789012345', hint: 'Znajdziesz go w Meta Events Manager → Źródła danych → Twój Piksel → Ustawienia. Puste = Piksel wyłączony, baner cookies się nie pojawia.' }), X('integracje.fbPixelWlaczony', 'Piksel włączony', 'check'), X('integracje.fbWeryfikacjaDomeny', 'Kod weryfikacji domeny Meta (opcjonalnie)', 'text', { hint: 'Sama wartość meta „facebook-domain-verification” z Business Managera.' })], custom: 'pikselInfo' },
-          { t: 'Antyspam formularza (Cloudflare Turnstile)', sec: 'formularz', fields: [X('integracje.turnstileSiteKey', 'Klucz witryny Turnstile (opcjonalnie)', 'text', { hint: 'Sekret ustaw na serwerze jako TURNSTILE_SECRET. Bez klucza działa pole-pułapka i limit wysyłek.' })] },
-          { t: 'Instagram', sec: 'instagram', fields: [X('integracje.instagramWlaczony', 'Pokazuj najnowsze zdjęcia z Instagrama', 'check')] }
+          { t: 'Antyspam formularza (Cloudflare Turnstile)', sec: 'formularz', fields: [X('integracje.turnstileSiteKey', 'Klucz witryny Turnstile (opcjonalnie)', 'text', { hint: 'Sekret ustaw na serwerze jako TURNSTILE_SECRET. Bez klucza działa pole-pułapka i limit wysyłek.' })] }
         ]
       }
-    },
+  };
+  PFN.forEach(function (c) {
+    pages[c[0]] = {
+      t: 'Portfolio: ' + c[1], d: 'Galeria (5 kolumn) i tekst SEO pod zdjęciami. Zdjęcia najlepiej w pionie (proporcje 2:3).', page: c[0],
+      blocks: [
+        { t: 'Nagłówek i nazwa w menu', sec: 'start', fields: [X('strony.' + c[0] + '.h1', 'Nagłówek (H1)'), X('strony.' + c[0] + '.menu', 'Nazwa w menu i na kafelku')] },
+        { t: 'Zdjęcia w galerii', sec: 'start', lists: [{
+          p: 'strony.' + c[0] + '.zdjecia', l: 'Zdjęcia', add: '+ Dodaj zdjęcie', name: 'zdjęcie', title: 'alt', thumb: 'img', hide: 'widoczna',
+          make: function () { return { img: '', alt: '', widoczna: true }; }, req: ['img'], fields: IMGALT('img', 'alt').map(function (f) { if (f.t === 'img') f.req = 1; return f; }).concat([X('widoczna', 'Pokazuj na stronie', 'check')])
+        }] },
+        { t: 'Tekst SEO pod galerią', sec: 'tekst', fields: [AREA('strony.' + c[0] + '.tekst', 'Tekst', { rows: 22, hint: FMT })], note: 'Dobry tekst: nagłówek sekcji „# …” z nazwą usługi i miejscowością, śródtytuły „## …”, cienka linia „---”, a niżej opisy miejsc (Łańcut, Rzeszów, Przeworsk, Leżajsk).' }
+      ]
+    };
+  });
+  window.NP_SCHEMA = {
+    nav: [
+      { g: 'Przegląd', items: [['pulpit', 'Pulpit']] },
+      { g: 'Strona główna', items: [['home', 'Slider i „Dlaczego warto?”'], ['opinie', 'Opinie']] },
+      { g: 'Portfolio', items: [['portfolio', 'Strona przeglądowa'], ['pf-dzieci-rodzina', 'Dzieci / Rodzina'], ['pf-kobieta', 'Kobieta'], ['pf-pary', 'Pary'], ['pf-ciaza', 'Ciąża'], ['pf-lifestyle', 'Lifestyle']] },
+      { g: 'Oferta', items: [['cennik', 'Cennik i vouchery'], ['regulamin', 'Regulamin'], ['faq', 'FAQ']] },
+      { g: 'Pozostałe strony', items: [['kontakt', 'Kontakt i formularz'], ['blog', 'Blog'], ['o-mnie', 'O mnie']] },
+      { g: 'Ustawienia', items: [['wyglad', 'Logo i wygląd'], ['dane', 'Dane firmy i RODO'], ['sekcje', 'Menu strony'], ['seo', 'SEO (tytuły i opisy)'], ['piksel', 'Piksel Facebooka i integracje'], ['jezyki', 'Wersje językowe'], ['haslo', 'Zmiana hasła'], ['kopia', 'Kopia zapasowa']] }
+    ],
+    pages: pages,
     slug: slug, today: today, plus: plus
   };
 })();

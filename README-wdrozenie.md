@@ -10,7 +10,7 @@ Czysty HTML/CSS/JS (bez frameworków) + Cloudflare Pages Functions + KV (panel a
 4. **Hasło do panelu:** startowe hasło to **`foto2026`** — działa od razu, bez żadnych ustawień w Cloudflare i GitHubie (potrzebna jest tylko baza KV `TRESCI`). Po pierwszym logowaniu wejdź w *Zmiana hasła* w panelu i ustaw własne (min. 8 znaków); zapisuje się w bazie i ma pierwszeństwo. Pulpit przypomina o zmianie, dopóki hasło jest startowe. Zapomniane hasło: usuń klucz `auth:hash` w KV (wraca `foto2026`). Opcjonalnie możesz ustawić `ADMIN_PASSWORD_HASH` i `SESSION_SECRET` (`node narzedzia/hash-hasla.mjs "hasło"`).
 5. **Build:** *Framework preset: None*, *Build command:* puste (albo `node narzedzia/zbuduj.mjs`), *Build output directory:* `public`.
 6. **Formularz (e-mail przez Resend):** `RESEND_API_KEY`, `MAIL_OD` (np. `Formularz <formularz@twojadomena.pl>`), `MAIL_DO` (adres odbiorcy). Bez zweryfikowanej domeny w Resend wiadomości dochodzą tylko na adres konta Resend.
-7. **Opcjonalnie:** `TURNSTILE_SECRET` (+ klucz witryny w panelu) — antyspam; `INSTAGRAM_TOKEN` (konto profesjonalne) — najnowsze zdjęcia z Instagrama pobierane przez serwer strony (RODO), odświeżanie tokenu automatyczne.
+7. **Opcjonalnie:** `TURNSTILE_SECRET` (+ klucz witryny w panelu) — antyspam. (Sekcja z Instagramem została usunięta ze strony głównej zgodnie z wytycznymi klientki; endpointy `/api/instagram` zostały w kodzie na wypadek powrotu, ale nic ich nie wywołuje.)
 
 > ⚠️ **„Przeciągnij i upuść” folder w Cloudflare NIE uruchamia katalogu `functions/`** — panel, formularz i SSR nie zadziałają. Wdrażaj przez Git (lub `wrangler pages deploy`).
 
@@ -26,38 +26,42 @@ Test lokalny: `node narzedzia/dev-serwer.mjs` (atrapa KV w pamięci, hasło test
 - CSP i nagłówki w `_headers` (dopuszcza wyłącznie: Piksel Facebooka, Turnstile, mapę Google po kliknięciu).
 - Formularz: honeypot, min. czas wypełnienia, limit 5/h, walidacja serwerowa, zgoda RODO.
 
-## 3. Co gdzie edytować (panel ↔ sekcja)
+## 3. Co gdzie edytować (panel ↔ strona)
 
-Panel: `/#panel` lub kłódka w lewym dolnym rogu. Każdy blok ma „Ta zmiana dotyczy sekcji” z podglądem na żywo i przyciskiem „Pokaż na stronie”.
+Panel: `/#panel` lub kłódka w menu po lewej (na dole). Każdy blok ma podgląd na żywo i przycisk „Pokaż na stronie”.
 
 | Panel | Strona / sekcja |
 |---|---|
-| Aktualności | `/aktualnosci/` + pasek komunikatów (daty od/do, wstrzymanie; podstrona ukryta, dopóki nie ma aktywnego wpisu) |
-| Oferta i pakiety | `/oferta/` — CHWILA, PAMIĄTKA, OPOWIEŚĆ, rodzaje sesji |
-| Cennik | `/cennik/` |
-| Strona główna / O mnie | `/`, `/o-mnie/` (w tym „Dlaczego warto?”) |
-| Galeria / portfolio | `/portfolio/` (pełnoekranowy slider) |
-| Logo i wygląd | logo, kolory akcentu, animacje, kropki nawigacji |
-| Opinie klientów | `/opinie/` (start pusta → strona ukryta i `noindex`) |
-| Najczęstsze pytania | `/faq/` (JSON-LD `FAQPage` tylko dla odpowiedzi oznaczonych jako gotowe) |
-| Bony / vouchery, Regulamin, Kontakt i formularz | `/bony/`, `/regulamin/`, `/kontakt/` |
-| Dane firmy i RODO | stopka, polityka prywatności, klauzule |
-| Piksel Facebooka | ID piksela, włączenie, opis zdarzeń |
-| Sekcje strony i menu | włączanie/kolejność podstron, nazwy w menu |
-| SEO, Wersje językowe, Zmiana hasła, Kopia zapasowa | ustawienia |
+| Slider i „Dlaczego warto?” | `/` — 6 zdjęć w sliderze (auto co N s, przesuwanie palcem), nagłówek, 4 kolumny |
+| Opinie | `/#opinie` — karuzela ze strzałkami |
+| Portfolio → Dzieci / Rodzina, Kobieta, Pary, Ciąża, Lifestyle | `/portfolio/<kategoria>/` — galeria 5 kolumn (powiększanie zdjęć) + edytowalny tekst SEO pod spodem (`# ` nagłówek, `## ` śródtytuł, `---` linia) |
+| Portfolio → strona przeglądowa | `/portfolio/` — 5 kafelków |
+| Cennik i vouchery | `/cennik/` — tekst „Oferta fotograficzna”, 3 pakiety, sekcja Vouchery (tekst + zdjęcie) |
+| Regulamin, FAQ | `/regulamin/` — regulamin, pod nim FAQ rozwijane „+” (JSON-LD `FAQPage` tylko dla odpowiedzi oznaczonych jako potwierdzone) |
+| Kontakt i formularz | `/kontakt/` — tekst u góry, formularz (Imię, Nazwisko, E-mail, Wiadomość) na szarym panelu |
+| Blog | `/blog/` + `/blog/<tytul>/` — wpisy z datą publikacji „od”, wstrzymywaniem; własny adres i wpis w sitemap.xml |
+| O mnie | `/o-mnie/` — zdjęcie po lewej, tekst i cytat po prawej |
+| Logo i wygląd, Dane firmy i RODO, Menu strony, SEO, Piksel Facebooka, Wersje językowe, Hasło, Kopia | ustawienia |
 
-Klientka zwykle edytuje: **Teksty, Zdjęcia i galerię, Aktualności, Cennik, Regulamin**.
+Menu po lewej jest widoczne na każdej podstronie (na telefonie: przycisk „Menu” w górnym pasku). Kolejność: Home, Portfolio (rozwijane: 5 kategorii), Cennik, Regulamin, Kontakt, Blog, O mnie.
+
+**Blog i serwer:** wpisy dodane w panelu nie mają plików statycznych — strona wpisu i `sitemap.xml` powstają w `functions/_middleware.js` (SSR). Trzeba więc wdrożenia przez Git z włączonymi Functions (jak panel). Wstrzymany lub zaplanowany wpis zwraca 404.
+
+**Przekierowania ze starych adresów** (`_redirects`): `/oferta/`→`/cennik/`, `/bony/`→`/cennik/#vouchery`, `/faq/`→`/regulamin/#faq`, `/opinie/`→`/#opinie`, `/aktualnosci/`→`/blog/`.
 
 ## 4. Uwagi projektowe (zmiany względem briefu)
 
 - **Piksel Facebooka** dodany na prośbę klientki: ładuje się dopiero po zgodzie (baner z równorzędnymi „Akceptuję”/„Odrzuć”), zdarzenia PageView, ViewContent (oferta, cennik), Contact (tel./e-mail), Lead (formularz, bez danych osobowych); „Ustawienia cookies” w stopce; polityka prywatności opisuje Meta (współadministrowanie, transfer do USA).
 - **Logo klientki** użyte bez przerysowywania; wersje ciemna/jasna to tylko przekolorowanie; favicony i ikony PWA z monogramu.
-- **Zdjęcia:** 23 grafiki to zdjęcia z Unsplash (bezpłatna licencja Unsplash, bez obowiązku podawania autora; część ujęć kadrowana). Są to zdjęcia poglądowe — docelowo zastąp je realizacjami Natalii (panel → Galeria / Logo i wygląd; te same nazwy plików albo wgranie w panelu). Zdjęcia osób z banków nie mają zgód na wykorzystanie w reklamie konkretnej usługi, więc nie traktuj ich jako zdjęć „z sesji”. Identyfikatory zdjęć: `images.unsplash.com/photo-` + 1526835746352-0b9da4054862, 1476703993599-0035a21b17a9, 1739312023925-19eca8ca00aa, 1742624110229-a5e70b9722ba, 1608293937040-b41543161dba, 1762912913358-c39d7ff09ff8, 1763478986815-99cfdf2f7c79, 1543954616-be267def7835, 1453728013993-6d66e9c9123a, 1579348993795-2832fb0b453a, 1762314908181-42bbf3793da2, 1664817486438-2e802ad6ac5a, 1500051638674-ff996a0ec29e, 1545844568-98bb15133ec0, 1686604870397-d7e56c12b71c, 1746973486619-11183ddb1620.
-- **Treści wymyślone przeze mnie (propozycje do akceptacji):** ceny i zawartość pakietów (Chwila 350 zł / 1 h / 20 zdjęć, Pamiątka 550 zł / 1,5 h / 40 zdjęć, Opowieść 950 zł / 3 h / 80 zdjęć), opisy rodzajów sesji, odpowiedzi FAQ 2, 4, 6, 7, 8, 10 (flagi `ok:false` — nie trafiają do danych strukturalnych, dopóki klientka ich nie zatwierdzi), zasady vouchera (6 miesięcy), zasady dojazdu (20 km wliczone, potem 1,50 zł/km) oraz szkic regulaminu (zadatek 30%, zmiana terminu 48 h, prawa autorskie). To nie są ustalenia klientki — trzeba je zatwierdzić albo zmienić w panelu.
+- **Zdjęcia:** wszystkie zdjęcia (slider, 5 galerii, pakiety, voucher, wpisy bloga, portret na „O mnie”) to zdjęcia z Unsplash (bezpłatna licencja Unsplash, bez obowiązku podawania autora; część ujęć kadrowana). Są to zdjęcia poglądowe — docelowo zastąp je realizacjami Natalii (panel → Galeria / Logo i wygląd; te same nazwy plików albo wgranie w panelu). Zdjęcia osób z banków nie mają zgód na wykorzystanie w reklamie konkretnej usługi, więc nie traktuj ich jako zdjęć „z sesji”. Identyfikatory części zdjęć (z pierwszej wersji strony; pełnej listy zdjęć dodanych w przebudowie nie spisałem): `images.unsplash.com/photo-` + 1526835746352-0b9da4054862, 1476703993599-0035a21b17a9, 1739312023925-19eca8ca00aa, 1742624110229-a5e70b9722ba, 1608293937040-b41543161dba, 1762912913358-c39d7ff09ff8, 1763478986815-99cfdf2f7c79, 1543954616-be267def7835, 1453728013993-6d66e9c9123a, 1579348993795-2832fb0b453a, 1762314908181-42bbf3793da2, 1664817486438-2e802ad6ac5a, 1500051638674-ff996a0ec29e, 1545844568-98bb15133ec0, 1686604870397-d7e56c12b71c, 1746973486619-11183ddb1620.
+- **Przebudowa według PDF klientki (grudzień 2026):** menu po lewej, slider na stronie głównej, 5 galerii portfolio, cennik w 3 kolumnach z voucherami, FAQ pod regulaminem, formularz z nazwiskiem, blog, nowa strona O mnie. Zrezygnowano z: górnego paska komunikatów, sekcji Instagram, osobnych stron Oferta / Opinie / FAQ / Bony / Aktualności (zastąpione przekierowaniami), kropek nawigacji i widoku pełnoekranowego.
+- **Do potwierdzenia — opinie:** trzy opinie (Monika W., Ania i Jakub, Teresa M.) przepisałem z PDF klientki; potwierdź, że są prawdziwe i że autorzy zgodzili się na publikację.
+- **Zdjęcie na „O mnie”** to zdjęcie zastępcze z banku — podmień je portretem Natalii (panel → O mnie).
+- **Treści wymyślone przeze mnie (propozycje do akceptacji): teksty SEO pod galeriami (5 kategorii), 3 wpisy startowe bloga, linie szczegółów pakietów, tekst sekcji Vouchery, tekst „O mnie”, dodatkowe pytania FAQ (albumy/odbitki, przygotowanie do sesji),** ceny i zawartość pakietów (Chwila 350 zł / 1 h / 20 zdjęć, Pamiątka 550 zł / 1,5 h / 40 zdjęć, Opowieść 950 zł / 3 h / 80 zdjęć), opisy rodzajów sesji, odpowiedzi FAQ 2, 4, 6, 7, 8, 10 (flagi `ok:false` — nie trafiają do danych strukturalnych, dopóki klientka ich nie zatwierdzi), zasady vouchera (6 miesięcy), zasady dojazdu (20 km wliczone, potem 1,50 zł/km) oraz szkic regulaminu (zadatek 30%, zmiana terminu 48 h, prawa autorskie). To nie są ustalenia klientki — trzeba je zatwierdzić albo zmienić w panelu.
 - **Regulamin:** poprzednia strona nie była dostępna → własny szkic (patrz wyżej).
 - **Hasło strony** (slogan): klientka nie ma — propozycja „Każda chwila ma swoje piękno” oznaczona `[HASŁO DO PODMIANY]`.
 - Adres i NIP administratora (polityka prywatności) zostają jako `[DO UZUPEŁNIENIA]` — tych danych nie wymyślam.
-- Podstrony bez treści (Opinie, Aktualności) chowają się automatycznie z menu i mapy strony.
+- **Rozbieżność w regulaminie klientki:** wybór zdjęć 5 dni i odbiór do 30 dni, a w tekście oferty „po 2 tygodniach” — ustal jedną wersję.
 - Wersja językowa: tylko PL (przełącznik pojawia się dopiero po włączeniu drugiego języka).
 
 ## 5. Lista kontrolna SEO
@@ -73,7 +77,7 @@ Klientka zwykle edytuje: **Teksty, Zdjęcia i galerię, Aktualności, Cennik, Re
 
 ## 6. Propozycje dodatkowe
 
-Wersja EN/DE (blisko granicy to realny rynek), prawdziwe opinie z Google, kilka wpisów-porad w Aktualnościach (np. „Co ubrać na sesję”), podstrony lokalne (Rzeszów, Przeworsk, Leżajsk), prawnik do polityki i regulaminu.
+Wersja EN/DE (blisko granicy to realny rynek), prawdziwe opinie z Google, regularne wpisy na blogu (np. „Co ubrać na sesję”), podstrony lokalne (Rzeszów, Przeworsk, Leżajsk), prawnik do polityki i regulaminu.
 
 ## 7. Kolorystyka
 

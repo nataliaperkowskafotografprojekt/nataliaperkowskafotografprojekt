@@ -53,7 +53,7 @@
   function toast(m) { var t = $('.cmsp-toast', root); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 3200); }
 
   /* ---------- podgląd sekcji (miniatura na żywo) ---------- */
-  var PREV_CSS = '.np-prev .np-hdr,.np-prev .np-mbar,.np-prev .np-lock,.np-prev .np-dots,.np-prev .np-top{display:none!important}html.np-prev{scroll-snap-type:none;scroll-behavior:auto;--hdr:0px}.np-prev body{overflow:hidden;padding:0}.np-prev [data-rv]{opacity:1!important;transform:none!important}.np-prev .np-sec{--pad:2.5rem;min-height:720px}.np-hl{outline:4px solid #ff4d00!important;outline-offset:6px;background-color:rgba(255,77,0,.1)}.np-prev *{animation:none!important}';
+  var PREV_CSS = '.np-prev .np-side,.np-prev .np-mbar,.np-prev .np-lock{display:none!important}html.np-prev{scroll-behavior:auto;--hdr:0px;--side:0px}.np-prev body{overflow:hidden;padding:0}.np-prev .np-col{margin-left:0;padding-top:0}.np-prev .np-slider{height:640px;min-height:0}.np-prev [data-rv]{opacity:1!important;transform:none!important}.np-hl{outline:4px solid #ff4d00!important;outline-offset:6px;background-color:rgba(255,77,0,.1)}.np-prev *{animation:none!important}';
   function Preview(box, pageKey, sec, getSt, now) {
     var self = this, fr = D.createElement('iframe'), ready = false, hlEl = null;
     fr.className = 'cmsp-if'; fr.setAttribute('title', 'Podgląd sekcji'); fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.width = 1280; fr.height = 720;
@@ -246,17 +246,15 @@
 
   /* ---------- nawigacja i strony panelu ---------- */
   function count(id) {
-    var st = S.st, n = {
-      aktualnosci: NPR.aktywneWpisy(st).length, oferta: (st.pakiety || []).length, cennik: (st.strony.cennik.pozycje || []).length, portfolio: (st.strony.portfolio.zdjecia || []).length,
-      opinie: NPR.opinieWidoczne(st).length, faq: (st.strony.faq.pytania || []).length
-    }[id];
+    var st = S.st, pfn = 0; NPR.PF.forEach(function (k) { pfn += (st.strony[k].zdjecia || []).length; });
+    var n = { blog: NPR.aktywneWpisy(st).length, cennik: (st.pakiety || []).length, portfolio: pfn, opinie: NPR.opinieWidoczne(st).length, faq: (st.strony.regulamin.faq.pytania || []).length, home: (st.strony.home.slider.zdjecia || []).length }[id];
     return n == null ? '' : n;
   }
   function navHtml() {
     return SC.nav.map(function (g) {
       return '<div class="cmsp-ng"><h2>' + esc(g.g) + '</h2>' + g.items.map(function (it) {
         var n = count(it[0]);
-        return '<button type="button" data-go="' + it[0] + '"' + (S.page === it[0] ? ' aria-current="page"' : '') + '>' + esc(it[1]) + (n !== '' ? ' <span class="cmsp-n' + (it[0] === 'aktualnosci' && n ? ' cmsp-ng2' : '') + '">' + n + '</span>' : '') + '</button>';
+        return '<button type="button" data-go="' + it[0] + '"' + (S.page === it[0] ? ' aria-current="page"' : '') + '>' + esc(it[1]) + (n !== '' ? ' <span class="cmsp-n' + (it[0] === 'blog' && n ? ' cmsp-ng2' : '') + '">' + n + '</span>' : '') + '</button>';
       }).join('') + '</div>';
     }).join('');
   }
@@ -266,7 +264,7 @@
   }
   function secLabel(b) { return b.t; }
   function renderSchemaPage(id) {
-    var pg = SC.pages[id], h = pageHead(id, pg.t, pg.d, pg.page, (pg.blocks[0] || {}).sec) + '<datalist id="cmsp-dl-kat">' + uniq((S.st.strony.cennik.pozycje || []).map(function (x) { return x.kat; })).map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist>';
+    var pg = SC.pages[id], h = pageHead(id, pg.t, pg.d, pg.page, (pg.blocks[0] || {}).sec) + '<datalist id="cmsp-dl-kat">' + uniq([]).map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist>';
     pg.blocks.forEach(function (b, bi) {
       h += '<section class="cmsp-blk" data-bi="' + bi + '"><div class="cmsp-bh"><h2>' + esc(b.t) + '</h2><button type="button" class="cmsp-b2" data-act="show" data-pg="' + pg.page + '" data-sec="' + (b.sec || '') + '">Pokaż na stronie</button></div>' +
         '<div class="cmsp-pcard"><p>Ta zmiana dotyczy sekcji: <strong>' + esc(secLabel(b)) + '</strong></p><div class="cmsp-prev" data-bi="' + bi + '" data-sec="' + (b.sec || '') + '"></div></div>' +
@@ -301,31 +299,23 @@
   var CUSTOM_PAGES = {}, CUSTOM_PAGES_AFTER = {};
 
   CUSTOM_PAGES.pulpit = function () {
-    var st = S.st, now = NPR.today(), wp = st.strony.aktualnosci.wpisy || [], akt = wp.filter(function (w) { return NPR.status(w) === 'aktywna'; }).length, zap = wp.filter(function (w) { return NPR.status(w) === 'zaplanowana'; }).length;
-    var px = NPR.pixelId(st), tile = function (go, n, l, s) { return '<button type="button" class="cmsp-tile" data-go="' + go + '"><strong>' + n + '</strong><span>' + l + '</span>' + (s ? '<small>' + s + '</small>' : '') + '</button>'; };
+    var st = S.st, now = NPR.today(), wp = st.strony.blog.wpisy || [], akt = NPR.aktywneWpisy(st).length, zap = wp.filter(function (w) { return NPR.status(w) === 'zaplanowana'; });
+    var px = NPR.pixelId(st), pfn = 0; NPR.PF.forEach(function (k) { pfn += (st.strony[k].zdjecia || []).length; });
+    var tile = function (go, n, l, s2) { return '<button type="button" class="cmsp-tile" data-go="' + go + '"><strong>' + n + '</strong><span>' + l + '</span>' + (s2 ? '<small>' + s2 + '</small>' : '') + '</button>'; };
     var warn = S.startowe ? '<div class="cmsp-warn" role="alert"><strong>Używasz hasła startowego.</strong> Zmień je na własne — zajmie to minutę, a nic nie trzeba ustawiać w Cloudflare ani na GitHubie. <button type="button" class="cmsp-b" data-go="haslo">Zmień hasło</button></div>' : '';
-    var h = warn + '<div class="cmsp-ph"><div><h1 id="cmsp-h1" tabindex="-1">Dzień dobry!</h1><p>Co chcesz dziś zmienić na stronie?</p></div></div><div class="cmsp-quick"><button type="button" class="cmsp-b" data-q="akt">+ Aktualność</button><button type="button" class="cmsp-b" data-q="zdj">+ Zdjęcie do galerii</button><button type="button" class="cmsp-b2" data-go="cennik">Cennik</button><button type="button" class="cmsp-b2" data-go="regulamin">Regulamin</button></div>' +
-      '<div class="cmsp-tiles">' + tile('aktualnosci', akt, 'aktualności na stronie', zap ? '+ ' + zap + ' zaplanowane' : '') + tile('oferta', (st.pakiety || []).length, 'pakiety w ofercie') + tile('portfolio', (st.strony.portfolio.zdjecia || []).length, 'zdjęcia w galerii') + tile('opinie', NPR.opinieWidoczne(st).length, 'opinie klientów', 'lista startuje pusta') + tile('faq', (st.strony.faq.pytania || []).length, 'pytań w FAQ') + tile('piksel', px ? 'włączony' : 'wyłączony', 'Piksel Facebooka', px ? 'ID ' + px : 'wpisz ID w ustawieniach') + '</div>';
-    // harmonogram (Gantt): 30 dni wstecz, 90 naprzód
-    var base = new Date(now + 'T00:00:00'), a0 = -30, span = 120, day = function (iso) { return Math.round((new Date(iso + 'T00:00:00') - base) / 864e5); };
-    var bars = wp.filter(function (w) { return w.od || w['do']; }).map(function (w) {
-      var s = Math.max(a0, w.od ? day(w.od) : a0), e = Math.min(a0 + span, w['do'] ? day(w['do']) : a0 + span), stt = NPR.status(w);
-      if (e < a0 || s > a0 + span) return '';
-      return '<div class="cmsp-gr"><span class="cmsp-gl">' + esc(w.tytul || '(bez tytułu)') + '</span><div class="cmsp-gt"><i class="cmsp-gb cmsp-' + BADGE[stt][1] + '" style="left:' + ((s - a0) / span * 100) + '%;width:' + Math.max(1.5, (e - s + 1) / span * 100) + '%"></i></div></div>';
-    }).join('');
-    h += '<section class="cmsp-blk"><h2>Harmonogram aktualności</h2>' + (bars ? '<div class="cmsp-gantt"><i class="cmsp-today" style="left:' + ((0 - a0) / span * 100) + '%"><b>dzisiaj</b></i>' + bars + '</div><p class="cmsp-leg"><span class="cmsp-bd cmsp-g">aktywne</span> <span class="cmsp-bd cmsp-y">zaplanowane</span> <span class="cmsp-bd cmsp-x">zakończone / wstrzymane</span></p>' : '<p class="cmsp-empty">Brak aktualności z terminem. Dodaj pierwszą, a pojawi się tutaj.</p>') + '</section>';
-    var ev = []; wp.forEach(function (w) { if (NPR.status(w) === 'wstrzymana') return; if (w.od && w.od >= now && day(w.od) <= 45) ev.push([w.od, 'pojawi się na stronie: ' + w.tytul]); if (w['do'] && w['do'] >= now && day(w['do']) <= 45) ev.push([w['do'], 'zniknie ze strony (ostatni dzień): ' + w.tytul]); });
-    ev.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
-    h += '<section class="cmsp-blk"><h2>Najbliższe 45 dni</h2>' + (ev.length ? '<ul class="cmsp-ev">' + ev.map(function (x) { return '<li><strong>' + esc(NPR.fmtDate(x[0])) + '</strong> — ' + esc(x[1]) + '</li>'; }).join('') + '</ul>' : '<p class="cmsp-empty">Nic się nie zmienia w najbliższych dniach.</p>') + '</section>';
+    var h = warn + '<div class="cmsp-ph"><div><h1 id="cmsp-h1" tabindex="-1">Dzień dobry!</h1><p>Co chcesz dziś zmienić na stronie?</p></div></div><div class="cmsp-quick"><button type="button" class="cmsp-b" data-q="blog">+ Wpis na blogu</button><button type="button" class="cmsp-b2" data-go="portfolio">Portfolio</button><button type="button" class="cmsp-b2" data-go="cennik">Cennik</button><button type="button" class="cmsp-b2" data-go="regulamin">Regulamin</button></div>' +
+      '<div class="cmsp-tiles">' + tile('blog', akt, 'wpisy na blogu', zap.length ? '+ ' + zap.length + ' zaplanowane' : '') + tile('cennik', (st.pakiety || []).length, 'pakiety w cenniku') + tile('portfolio', pfn, 'zdjęcia w portfolio', '5 kategorii') + tile('opinie', NPR.opinieWidoczne(st).length, 'opinie klientów') + tile('faq', (st.strony.regulamin.faq.pytania || []).length, 'pytań w FAQ') + tile('piksel', px ? 'włączony' : 'wyłączony', 'Piksel Facebooka', px ? 'ID ' + px : 'wpisz ID w ustawieniach') + '</div>';
+    h += '<section class="cmsp-blk"><h2>Zaplanowane wpisy</h2>' + (zap.length ? '<ul class="cmsp-ev">' + zap.sort(function (a, b) { return a.od < b.od ? -1 : 1; }).map(function (w) { return '<li><strong>' + esc(NPR.fmtDate(w.od)) + '</strong> — pojawi się na blogu: ' + esc(w.tytul) + '</li>'; }).join('') + '</ul>' : '<p class="cmsp-empty">Brak zaplanowanych wpisów. Ustaw datę „Opublikuj od” w przyszłości, a wpis pojawi się sam.</p>') + '</section>';
     return h;
   };
   CUSTOM_PAGES.sekcje = function () {
-    var h = pageHead('sekcje', 'Sekcje strony i menu', 'Włączaj i wyłączaj podstrony oraz zmieniaj ich kolejność w menu. Strona główna i Polityka prywatności są zawsze włączone.', 'home', '') + '<ul class="cmsp-rows" id="cmsp-menu">';
+    var h = pageHead('sekcje', 'Sekcje strony i menu', 'Włączaj i wyłączaj pozycje menu po lewej oraz zmieniaj ich kolejność i nazwy. Strona główna jest zawsze włączona. Wyłączenie Portfolio ukrywa też jego pięć kategorii.', 'home', '') + '<ul class="cmsp-rows" id="cmsp-menu">';
+    S.st.menu = NPR.menuAll(S.st);
     S.st.menu.forEach(function (m, i) {
       var vis = NPR.pageVisible(S.st, m.k), auto = m.on !== false && !vis;
       h += '<li class="cmsp-row' + (m.on === false ? ' cmsp-off' : '') + '" data-i="' + i + '"><span class="cmsp-ord"><button type="button" data-a="up" aria-label="Przesuń w górę"' + (i === 0 ? ' disabled' : '') + '>▲</button><button type="button" data-a="down" aria-label="Przesuń w dół"' + (i === S.st.menu.length - 1 ? ' disabled' : '') + '>▼</button></span>' +
         '<span class="cmsp-rt"><label class="cmsp-sub" for="cmsp-mn' + i + '">Nazwa w menu</label><input id="cmsp-mn' + i + '" type="text" value="' + esc(m.e) + '" data-mn="' + i + '"><small>' + NPR.pageByKey(m.k).url + (auto ? ' — chowa się automatycznie, dopóki nie ma treści' : '') + '</small></span>' +
-        '<label class="cmsp-sw"><input type="checkbox" data-on="' + i + '"' + (m.on !== false ? ' checked' : '') + '> ' + (m.on !== false ? 'Widoczna' : 'Ukryta') + '</label><button type="button" class="cmsp-b2" data-go="' + (SC.pages[m.k] ? m.k : 'pulpit') + '">Edytuj tę sekcję</button></li>';
+        '<label class="cmsp-sw"><input type="checkbox" data-on="' + i + '"' + (m.on !== false ? ' checked' : '') + (m.k === 'home' ? ' disabled' : '') + '> ' + (m.on !== false ? 'Widoczna' : 'Ukryta') + '</label><button type="button" class="cmsp-b2" data-go="' + (SC.pages[m.k] ? m.k : 'pulpit') + '">Edytuj tę sekcję</button></li>';
     });
     return h + '</ul>';
   };
@@ -422,7 +412,7 @@
     main.addEventListener('click', listClick);
     root.addEventListener('click', function (e) {
       var g = e.target.closest('[data-go]'); if (g) { render(g.getAttribute('data-go')); return; }
-      var q = e.target.closest('[data-q]'); if (q) { render(q.getAttribute('data-q') === 'akt' ? 'aktualnosci' : 'portfolio'); setTimeout(function () { var L = S.lists[q.getAttribute('data-q') === 'akt' ? 'strony.aktualnosci.wpisy' : 'strony.portfolio.zdjecia']; L && openModal(L, -1); }, 60); return; }
+      var q = e.target.closest('[data-q]'); if (q) { render('blog'); setTimeout(function () { var L = S.lists['strony.blog.wpisy']; L && openModal(L, -1); }, 60); return; }
       var a = e.target.closest('[data-act]'); if (!a) return; var act = a.getAttribute('data-act');
       if (act === 'view') close(); if (act === 'retry') save().catch(function () {}); if (act === 'reload') location.reload();
       if (act === 'logout') { flush().catch(function () {}).then(function () { return api('/api/logout', { method: 'POST' }).catch(function () {}); }).then(function () { location.reload(); }); }
@@ -432,13 +422,13 @@
     return root;
   }
   function refreshSite() {
-    var key = (D.body.className.match(/np-p-([\w-]+)/) || [])[1], rt = D.getElementById('np-root');
-    if (!rt || !NPR.pageByKey(key)) return;
-    rt.innerHTML = NPR.renderBody(S.st, key);
-    var hp = NPR.headPatch(S.st, key); D.title = hp.title;
+    var rt = D.getElementById('np-root'); if (!rt) return;
+    var r = NPR.resolve(S.st, location.pathname); if (!r) return;
+    rt.innerHTML = NPR.renderBody(S.st, r.k, { post: r.post });
+    var hp = NPR.headPatch(S.st, r.k, undefined, r.post); D.title = hp.title;
     var m = $('meta[name="description"]'); m && m.setAttribute('content', hp.desc);
     var ld = $('#np-ld'); ld && (ld.textContent = hp.ld);
-    W.NP_SITE && (W.NP_SITE.observe(), W.NP_SITE.upd(), W.NP_SITE.markLock());
+    W.NP_SITE && (W.NP_SITE.refresh(), W.NP_SITE.markLock());
   }
   function teardown() { killPreviews(); root && root.remove(); root = null; D.body.classList.remove('cmsp-open'); var r = D.getElementById('np-root'); r && (r.inert = false); }
   function close() {
