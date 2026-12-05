@@ -22,6 +22,10 @@
     { k: 'o-mnie', url: '/o-mnie/', file: 'o-mnie/index.html', crumb: 'O mnie' },
     { k: 'polityka', url: '/polityka-prywatnosci/', file: 'polityka-prywatnosci/index.html', crumb: 'Polityka prywatności' }
   ];
+  function isPf(k) { return /^pf-[a-z0-9-]+$/.test(String(k)); }
+  function pfAll(d) { var l = (d && d.portfolioKat) || PF; return l.filter(function (k, i) { return isPf(k) && d.strony[k] && l.indexOf(k) === i; }); }
+  function pfKeys(d) { return pfAll(d).filter(function (k) { return d.strony[k].on !== false; }); }
+  function pfPage(k, d) { var c = d && d.strony[k]; return { k: k, url: '/portfolio/' + k.slice(3) + '/', file: 'portfolio/' + k.slice(3) + '/index.html', crumb: (c && c.menu) || k.slice(3) }; }
   var MENU_KEYS = ['home', 'portfolio', 'cennik', 'regulamin', 'kontakt', 'blog', 'o-mnie'];
   var MENU_DEF = { home: 'Home', portfolio: 'Portfolio', cennik: 'Cennik', regulamin: 'Regulamin', kontakt: 'Kontakt', blog: 'Blog', 'o-mnie': 'O mnie' };
 
@@ -80,10 +84,12 @@
   function slugify(s) {
     return String(s || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'wpis';
   }
-  function pageByKey(k) { return PAGES.filter(function (p) { return p.k === k; })[0]; }
-  function pageByPath(path) {
+  function pageByKey(k, d) { var p = PAGES.filter(function (p) { return p.k === k; })[0]; if (isPf(k) && d) return pfPage(k, d); return p || (isPf(k) ? pfPage(k, d) : undefined); }
+  function pageByPath(path, d) {
     path = String(path || '/').replace(/index\.html$/, '').replace(/\/?$/, '/');
     if (path === '//') path = '/';
+    var m = path.match(/^\/portfolio\/([a-z0-9-]+)\/$/);
+    if (m && d) { var k = 'pf-' + m[1]; return pfKeys(d).indexOf(k) >= 0 ? pfPage(k, d) : undefined; }
     return PAGES.filter(function (p) { return p.url === path; })[0];
   }
   function fmtDate(iso) {
@@ -114,7 +120,7 @@
 
   /* Adres → strona (statyczna lub wpis bloga) */
   function resolve(d, path, now) {
-    var p = pageByPath(path);
+    var p = pageByPath(path, d);
     if (p) return { k: p.k, url: p.url };
     var m = String(path || '').match(/^\/blog\/([a-z0-9-]+)\/?(?:index\.html)?$/);
     if (m) { var w = findPost(d, m[1], now); if (w) return { k: 'blog-post', url: '/blog/' + m[1] + '/', post: w }; }
@@ -125,13 +131,14 @@
     if (k === 'blog-post' && post) {
       return { k: k, url: '/blog/' + postSlug(post) + '/', crumb: post.tytul, seo: { title: post.tytul + ' | Blog — ' + d.firma.nazwa, desc: post.skrot || skrot(post.tresc) } };
     }
-    var pg = pageByKey(k);
-    return { k: k, url: pg.url, crumb: pg.crumb, seo: d.strony[k].seo };
+    var pg = pageByKey(k, d);
+    return { k: k, url: pg.url, crumb: pg.crumb, seo: d.strony[k].seo || { title: (d.strony[k].menu || '') + ' | ' + d.firma.nazwa, desc: '' } };
   }
 
   function pageVisible(d, k) {
     if (k === 'home' || k === 'polityka' || k === 'blog-post') return true;
-    var key = PF.indexOf(k) >= 0 ? 'portfolio' : k;
+    var key = isPf(k) ? 'portfolio' : k;
+    if (isPf(k) && d.strony[k] && d.strony[k].on === false) return false;
     var m = (d.menu || []).filter(function (x) { return x.k === key; })[0];
     return !(m && m.on === false);
   }
@@ -190,7 +197,7 @@
       { '@type': 'WebPage', '@id': base + pg.url + '#strona', url: base + pg.url, name: clean(seo.title), description: clean(seo.desc), inLanguage: 'pl-PL', isPartOf: { '@id': base + '/#www' }, about: { '@id': base + '/#firma' } }];
     if (k !== 'home') {
       var crumbs = [{ '@type': 'ListItem', position: 1, name: 'Strona główna', item: base + '/' }];
-      if (PF.indexOf(k) >= 0) crumbs.push({ '@type': 'ListItem', position: 2, name: 'Portfolio', item: base + '/portfolio/' });
+      if (isPf(k)) crumbs.push({ '@type': 'ListItem', position: 2, name: 'Portfolio', item: base + '/portfolio/' });
       if (k === 'blog-post') crumbs.push({ '@type': 'ListItem', position: 2, name: 'Blog', item: base + '/blog/' });
       crumbs.push({ '@type': 'ListItem', position: crumbs.length + 1, name: pg.crumb, item: base + pg.url });
       g.push({ '@type': 'BreadcrumbList', itemListElement: crumbs });
@@ -238,7 +245,7 @@
   function renderBody(d, k, opt) {
     opt = opt || {};
     var prev = !!opt.preview, now = opt.now, f = d.firma, S = d.strony, P = S[k] || {}, post = opt.post;
-    var out = '', pf = PF.indexOf(k) >= 0;
+    var out = '', pf = isPf(k);
     function fa(p) { return prev && p ? ' data-f="' + p + '"' : ''; }
     function fi(p) { return prev ? p : ''; }
     var TX = d.teksty || {};
@@ -284,9 +291,9 @@
 
     /* ===== PORTFOLIO — przegląd ===== */
     else if (k === 'portfolio') {
-      var T0 = P.tlo, tiles = PF.map(function (key) {
+      var T0 = P.tlo, tiles = pfKeys(d).map(function (key) {
         var c = S[key], z0 = (c.zdjecia || []).filter(function (z) { return z.img && z.widoczna !== false; })[0];
-        return '<li><a class="np-tile" href="' + pageByKey(key).url + '">' + (z0 ? imgTag(z0.img, z0.alt, { cls: 'np-tile-img', thumb: 1, sizes: '(max-width:700px) 50vw, 20vw' }) : '') + '<span class="np-tile-t"' + fa('strony.' + key + '.menu') + '>' + plain(c.menu) + '</span></a></li>';
+        return '<li><a class="np-tile" href="' + pageByKey(key, d).url + '">' + (z0 ? imgTag(z0.img, z0.alt, { cls: 'np-tile-img', thumb: 1, sizes: '(max-width:700px) 50vw, 20vw' }) : '') + '<span class="np-tile-t"' + fa('strony.' + key + '.menu') + '>' + plain(c.menu) + '</span></a></li>';
       }).join('');
       out += '<section id="start" class="np-pg" aria-labelledby="start-h">' + ttl('start', T0.h1, 'strony.portfolio.tlo.h1') + (T0.wstep ? '<p class="np-lead"' + fa('strony.portfolio.tlo.wstep') + '>' + plain(T0.wstep) + '</p>' : '') +
         '<ul class="np-tiles">' + tiles + '</ul></section>';
@@ -391,7 +398,7 @@
     }
 
     /* ----- menu boczne, stopka ----- */
-    var cur = k === 'blog-post' ? '/blog/' + postSlug(post || {}) + '/' : pageByKey(k).url;
+    var cur = k === 'blog-post' ? '/blog/' + postSlug(post || {}) + '/' : pageByKey(k, d).url;
     function isCur(mk) { return k === mk || (mk === 'portfolio' && pf) || (mk === 'blog' && k === 'blog-post'); }
     var mi = menuItems(d, now);
     var nav = mi.map(function (m) {
@@ -399,7 +406,7 @@
       if (m.k === 'portfolio') {
         var op2 = isCur('portfolio');
         return '<li class="np-has-sub' + (op2 ? ' open' : '') + '"><div class="np-row"><a href="' + p.url + '"' + c + '>' + plain(m.e) + '</a><button type="button" class="np-sub-t" aria-expanded="' + (op2 ? 'true' : 'false') + '" aria-controls="np-sub" aria-label="Pokaż kategorie portfolio"><span aria-hidden="true"></span></button></div>' +
-          '<ul id="np-sub" class="np-sub">' + PF.map(function (key) { var u = pageByKey(key).url; return '<li><a href="' + u + '"' + (cur === u ? ' aria-current="page"' : '') + '>' + plain(S[key].menu) + '</a></li>'; }).join('') + '</ul></li>';
+          '<ul id="np-sub" class="np-sub">' + pfKeys(d).map(function (key) { var u = pageByKey(key, d).url; return '<li><a href="' + u + '"' + (cur === u ? ' aria-current="page"' : '') + '>' + plain(S[key].menu) + '</a></li>'; }).join('') + '</ul></li>';
       }
       return '<li><a href="' + p.url + '"' + c + '>' + plain(m.e) + '</a></li>';
     }).join('');
@@ -436,7 +443,7 @@
   /* ---------- sitemap / robots ---------- */
   function sitemap(d, now, lastmod) {
     var base = (d.domena || '').replace(/\/$/, ''), u = [];
-    PAGES.filter(function (p) { return pageVisible(d, p.k); }).forEach(function (p) { u.push({ url: p.url, f: p.k === 'home' ? 'weekly' : 'monthly', pr: p.k === 'home' ? '1.0' : p.k === 'polityka' || p.k === 'regulamin' ? '0.3' : PF.indexOf(p.k) >= 0 ? '0.9' : '0.8', lm: lastmod }); });
+    PAGES.filter(function (p) { return !isPf(p.k); }).concat(pfKeys(d).map(function (k) { return pfPage(k, d); })).filter(function (p) { return pageVisible(d, p.k); }).forEach(function (p) { u.push({ url: p.url, f: p.k === 'home' ? 'weekly' : 'monthly', pr: p.k === 'home' ? '1.0' : p.k === 'polityka' || p.k === 'regulamin' ? '0.3' : isPf(p.k) ? '0.9' : '0.8', lm: lastmod }); });
     aktywneWpisy(d, now).forEach(function (w) { u.push({ url: '/blog/' + postSlug(w) + '/', f: 'monthly', pr: '0.6', lm: String(w.data || w.od || lastmod || '').slice(0, 10) || lastmod }); });
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       u.map(function (x) { return '  <url><loc>' + base + x.url + '</loc>' + (x.lm ? '<lastmod>' + x.lm + '</lastmod>' : '') + '<changefreq>' + x.f + '</changefreq><priority>' + x.pr + '</priority></url>'; }).join('\n') + '\n</urlset>\n';
@@ -445,7 +452,7 @@
     return 'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ' + (d.domena || '').replace(/\/$/, '') + '/sitemap.xml\n';
   }
 
-  return { PAGES: PAGES, PF: PF, MENU_KEYS: MENU_KEYS, esc: esc, fmt: fmt, plain: plain, clean: clean, safeUrl: safeUrl, merge: merge, clone: clone, get: get, set: set, today: today, status: status,
+  return { PAGES: PAGES, PF: PF, isPf: isPf, pfAll: pfAll, pfKeys: pfKeys, pfPage: pfPage, MENU_KEYS: MENU_KEYS, esc: esc, fmt: fmt, plain: plain, clean: clean, safeUrl: safeUrl, merge: merge, clone: clone, get: get, set: set, today: today, status: status,
     aktywneWpisy: aktywneWpisy, opinieWidoczne: opinieWidoczne, pageVisible: pageVisible, menuItems: menuItems, menuAll: menuAll, pixelId: pixelId, pageByKey: pageByKey, pageByPath: pageByPath,
     resolve: resolve, findPost: findPost, postSlug: postSlug, slugify: slugify, info: info,
     renderHead: renderHead, renderBody: renderBody, headPatch: headPatch, jsonld: jsonld, sitemap: sitemap, robots: robots, fmtDate: fmtDate, polityka: polityka, imgTag: imgTag };

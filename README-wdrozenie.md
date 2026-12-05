@@ -35,6 +35,7 @@ Panel: `/#panel` lub kłódka w menu po lewej (na dole). Układ: **po lewej podg
 | Slider i „Dlaczego warto?” | `/` — 6 zdjęć w sliderze (auto co N s, przesuwanie palcem), nagłówek, 4 kolumny |
 | Opinie | `/#opinie` — karuzela ze strzałkami |
 | Portfolio → Dzieci / Rodzina, Kobieta, Pary, Ciąża, Lifestyle | `/portfolio/<kategoria>/` — galeria 5 kolumn (powiększanie zdjęć) + edytowalny tekst SEO pod spodem (`# ` nagłówek, `## ` śródtytuł, `---` linia) |
+| Portfolio → Kategorie (dodaj / usuń) | dodawanie nowej kategorii (własna strona `/portfolio/<nazwa>/`, pozycja w menu, kafelek), usuwanie, kolejność ▲▼, ukrywanie; nazwa, nagłówek, tytuł i opis dla Google, galeria i tekst SEO każdej kategorii. Kategorie dodane w panelu powstają po stronie serwera (jak wpisy bloga), więc wymagają wdrożenia przez Git z Functions. Usunięta kategoria zwraca 404 i znika z mapy strony. |
 | Portfolio → strona przeglądowa | `/portfolio/` — 5 kafelków |
 | Cennik i vouchery | `/cennik/` — tekst „Oferta fotograficzna”, 3 pakiety, sekcja Vouchery (tekst + zdjęcie + 2 przykładowe vouchery, edytowalne) |
 | Regulamin, FAQ | `/regulamin/` — regulamin, pod nim FAQ rozwijane „+” (JSON-LD `FAQPage` tylko dla odpowiedzi oznaczonych jako potwierdzone) |

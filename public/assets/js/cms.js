@@ -99,10 +99,11 @@
   function killPreviews() { S.previews.forEach(function (p) { p.destroy(); }); S.previews = []; S.pv = null; }
   function closeModals() { $$('.cmsp-mdl').forEach(function (d) { d._close && d._close(); }); }
   /* klik w podglądzie → pole formularza albo okno elementu listy (także na innej podstronie panelu) */
+  function PG(id) { return SC.pages[id] || (NPR.isPf(id) && S.st.strony[id] ? SC.pfSchema(id, S.st.strony[id].menu || id) : null); }
   function findPage(path) {
-    var keys = Object.keys(SC.pages);
+    var keys = Object.keys(SC.pages).concat(NPR.pfAll(S.st));
     for (var i = 0; i < keys.length; i++) {
-      var bl = SC.pages[keys[i]].blocks || [];
+      var bl = (PG(keys[i]) || {}).blocks || [];
       for (var j = 0; j < bl.length; j++) {
         if ((bl[j].fields || []).some(function (f) { return f.p === path; })) return keys[i];
         if ((bl[j].lists || []).some(function (L) { return path.indexOf(L.p + '.') === 0; })) return keys[i];
@@ -286,13 +287,15 @@
 
   /* ---------- nawigacja i strony panelu ---------- */
   function count(id) {
-    var st = S.st, pfn = 0; NPR.PF.forEach(function (k) { pfn += (st.strony[k].zdjecia || []).length; });
+    var st = S.st, pfn = 0; NPR.pfAll(st).forEach(function (k) { pfn += (st.strony[k].zdjecia || []).length; });
+    if (NPR.isPf(id) && st.strony[id]) return (st.strony[id].zdjecia || []).length;
     var n = { blog: NPR.aktywneWpisy(st).length, cennik: (st.pakiety || []).length, portfolio: pfn, opinie: NPR.opinieWidoczne(st).length, faq: (st.strony.regulamin.faq.pytania || []).length, home: (st.strony.home.slider.zdjecia || []).length }[id];
     return n == null ? '' : n;
   }
   function navHtml() {
     return SC.nav.map(function (g) {
-      return '<div class="cmsp-ng"><h2>' + esc(g.g) + '</h2>' + g.items.map(function (it) {
+      var items = g.g === 'Portfolio' ? g.items.concat(NPR.pfAll(S.st).map(function (k) { return [k, S.st.strony[k].menu + (S.st.strony[k].on === false ? ' (ukryta)' : '')]; })) : g.items;
+      return '<div class="cmsp-ng"><h2>' + esc(g.g) + '</h2>' + items.map(function (it) {
         var n = count(it[0]);
         return '<button type="button" data-go="' + it[0] + '"' + (S.page === it[0] ? ' aria-current="page"' : '') + '>' + esc(it[1]) + (n !== '' ? ' <span class="cmsp-n' + (it[0] === 'blog' && n ? ' cmsp-ng2' : '') + '">' + n + '</span>' : '') + '</button>';
       }).join('') + '</div>';
@@ -304,7 +307,7 @@
   }
   function secLabel(b) { return b.t; }
   function renderSchemaPage(id) {
-    var pg = SC.pages[id], h = pageHead(id, pg.t, pg.d) + '<datalist id="cmsp-dl-kat"></datalist>';
+    var pg = PG(id), h = pageHead(id, pg.t, pg.d) + '<datalist id="cmsp-dl-kat"></datalist>';
     pg.blocks.forEach(function (b, bi) {
       h += '<section class="cmsp-blk" data-bi="' + bi + '" data-sec="' + (b.sec || '') + '"><div class="cmsp-bh"><h2>' + esc(b.t) + '</h2>' + (pg.page ? '<button type="button" class="cmsp-b2" data-act="goto" data-sec="' + (b.sec || '') + '">Pokaż w podglądzie</button>' : '') + '</div>' +
         (b.note ? '<p class="cmsp-note">' + esc(b.note) + '</p>' : '') + '<div class="cmsp-fields" data-bi="' + bi + '">' + (b.fields || []).map(function (f) { return fld(f, S.st); }).join('') + '</div>' + (b.custom ? CUSTOM[b.custom]() : '');
@@ -325,10 +328,10 @@
   function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
   function render(id) {
     killPreviews(); S.page = id; S.lists = {};
-    var fn = CUSTOM_PAGES[id], pg = SC.pages[id], split = !fn && pg && pg.page;
+    var fn = CUSTOM_PAGES[id], pg = PG(id), split = !fn && pg && pg.page;
     S.draft = null; S.pvOver = null; closeModals();
     main.className = 'cmsp-main' + (split ? ' cmsp-split' : '');
-    main.innerHTML = split ? '<div class="cmsp-pvcol"><div class="cmsp-pvbar" role="toolbar" aria-label="Widok podglądu"><strong>Podgląd na żywo</strong><span>Kliknij element, aby go edytować</span><button type="button" class="cmsp-b2" data-vw="d" aria-pressed="true">Komputer</button><button type="button" class="cmsp-b2" data-vw="m" aria-pressed="false">Telefon</button></div><div class="cmsp-pvbox"></div></div><div class="cmsp-edcol">' + renderSchemaPage(id) + '</div>' : '<div class="cmsp-edcol">' + (fn ? fn() : renderSchemaPage(id)) + '</div>';
+    main.innerHTML = split ? '<div class="cmsp-pvcol"><div class="cmsp-pvbar" role="toolbar" aria-label="Widok podglądu"><strong>Podgląd na żywo</strong><span>Kliknij element, aby go edytować</span><button type="button" class="cmsp-b2" data-vw="d" aria-pressed="true">Komputer</button><button type="button" class="cmsp-b2" data-vw="m" aria-pressed="false">Telefon</button></div><div class="cmsp-pvbox"></div></div><div class="cmsp-edcol">' + renderSchemaPage(id) + '</div>' : '<div class="cmsp-edcol">' + (fn ? fn() : (pg ? renderSchemaPage(id) : '<p class="cmsp-empty">Nie ma takiej strony.</p>')) + '</div>';
     refreshNavCounts();
     if (split) mountPreview($('.cmsp-pvbox', main), pg.page);
     if (CUSTOM_PAGES_AFTER[id]) CUSTOM_PAGES_AFTER[id]();
@@ -349,9 +352,36 @@
   };
   var CUSTOM_PAGES = {}, CUSTOM_PAGES_AFTER = {};
 
+  /* ---------- kategorie portfolio: dodawanie, usuwanie, kolejność, widoczność ---------- */
+  function katList() { if (!S.st.portfolioKat) S.st.portfolioKat = NPR.pfAll(S.st); S.st.portfolioKat = NPR.pfAll(S.st); return S.st.portfolioKat; }
+  CUSTOM.pfAkcje = function () {
+    var k = S.page, u = NPR.pfPage(k, S.st).url;
+    return '<p class="cmsp-note">Adres tej kategorii: <strong>' + esc(u) + '</strong> (powstaje z pierwszej nazwy i nie zmienia się po jej edycji).</p><div class="cmsp-inl"><button type="button" class="cmsp-b2 cmsp-danger" data-act="katdel" data-k="' + esc(k) + '">Usuń tę kategorię</button><button type="button" class="cmsp-b2" data-go="kategorie">Wszystkie kategorie</button></div>';
+  };
+  function katAdd(name) {
+    var base = SC.slug(name), key = 'pf-' + base, n = 2, L = katList();
+    while (L.indexOf(key) >= 0) key = 'pf-' + base + '-' + (n++);
+    S.st.strony[key] = { menu: name, h1: name, seo: { title: name + ' — sesja zdjęciowa | ' + S.st.firma.nazwa, desc: '' }, zdjecia: [], tekst: '', on: true };
+    L.push(key); touched(); return key;
+  }
+  function katDel(key) {
+    var L = katList(), i = L.indexOf(key); if (i < 0) return;
+    L.splice(i, 1); if (NPR.PF.indexOf(key) < 0) delete S.st.strony[key]; touched();
+  }
+  CUSTOM_PAGES.kategorie = function () {
+    var L = katList(), h = pageHead('kategorie', 'Kategorie portfolio', 'Każda kategoria ma własną stronę z galerią i tekstem SEO, pozycję w menu po lewej i kafelek na stronie Portfolio.');
+    h += '<section class="cmsp-blk"><h2>Dodaj kategorię</h2><div class="cmsp-fld"><label for="kat-n">Nazwa nowej kategorii</label><input id="kat-n" type="text" maxlength="40" placeholder="np. Sesje noworodkowe"></div><div class="cmsp-inl"><button type="button" class="cmsp-b" data-act="katadd">+ Dodaj kategorię</button></div><p class="cmsp-merr" id="kat-e" role="alert"></p></section>';
+    h += '<section class="cmsp-blk"><h2>Kategorie <span class="cmsp-n">' + L.length + '</span></h2><ul class="cmsp-list">' + L.map(function (k, i) {
+      var c = S.st.strony[k], on = c.on !== false;
+      return '<li class="cmsp-row" data-k="' + esc(k) + '"><div class="cmsp-rt"><strong>' + esc(c.menu) + '</strong>' + (on ? '' : ' <span class="cmsp-bd cmsp-x">ukryta</span>') + '<br><small>' + esc(NPR.pfPage(k, S.st).url) + ' · zdjęć: ' + (c.zdjecia || []).length + '</small></div><div class="cmsp-ra">' +
+        '<button type="button" class="cmsp-b2" data-act="katup" aria-label="Przesuń w górę"' + (i === 0 ? ' disabled' : '') + '>▲</button><button type="button" class="cmsp-b2" data-act="katdown" aria-label="Przesuń w dół"' + (i === L.length - 1 ? ' disabled' : '') + '>▼</button>' +
+        '<button type="button" class="cmsp-b2" data-go="' + esc(k) + '">Edytuj</button><button type="button" class="cmsp-b2" data-act="katon">' + (on ? 'Ukryj' : 'Pokaż') + '</button><button type="button" class="cmsp-b2 cmsp-danger" data-act="katdel">Usuń</button></div></li>';
+    }).join('') + '</ul></section>';
+    return h;
+  };
   CUSTOM_PAGES.pulpit = function () {
     var st = S.st, now = NPR.today(), wp = st.strony.blog.wpisy || [], akt = NPR.aktywneWpisy(st).length, zap = wp.filter(function (w) { return NPR.status(w) === 'zaplanowana'; });
-    var px = NPR.pixelId(st), pfn = 0; NPR.PF.forEach(function (k) { pfn += (st.strony[k].zdjecia || []).length; });
+    var px = NPR.pixelId(st), pfn = 0; NPR.pfAll(st).forEach(function (k) { pfn += (st.strony[k].zdjecia || []).length; });
     var tile = function (go, n, l, s2) { return '<button type="button" class="cmsp-tile" data-go="' + go + '"><strong>' + n + '</strong><span>' + l + '</span>' + (s2 ? '<small>' + s2 + '</small>' : '') + '</button>'; };
     var warn = S.startowe ? '<div class="cmsp-warn" role="alert"><strong>Używasz hasła startowego.</strong> Zmień je na własne — zajmie to minutę, a nic nie trzeba ustawiać w Cloudflare ani na GitHubie. <button type="button" class="cmsp-b" data-go="haslo">Zmień hasło</button></div>' : '';
     var h = warn + '<div class="cmsp-ph"><div><h1 id="cmsp-h1" tabindex="-1">Dzień dobry!</h1><p>Co chcesz dziś zmienić na stronie?</p></div></div><div class="cmsp-quick"><button type="button" class="cmsp-b" data-q="blog">+ Wpis na blogu</button><button type="button" class="cmsp-b2" data-go="portfolio">Portfolio</button><button type="button" class="cmsp-b2" data-go="cennik">Cennik</button><button type="button" class="cmsp-b2" data-go="regulamin">Regulamin</button></div>' +
@@ -378,8 +408,8 @@
   };
   CUSTOM_PAGES.seo = function () {
     var h = pageHead('seo', 'SEO — tytuły i opisy stron', 'Tytuł do ok. 60 znaków, opis 140–160 znaków. Zmiana aktualizuje też dane dla Google i podgląd w wynikach wyszukiwania.', '', '');
-    NPR.PAGES.forEach(function (p) {
-      var s = S.st.strony[p.k].seo, id = p.k;
+    NPR.PAGES.filter(function (p) { return !NPR.isPf(p.k); }).concat(NPR.pfAll(S.st).map(function (k) { return NPR.pfPage(k, S.st); })).forEach(function (p) {
+      var s = S.st.strony[p.k].seo || (S.st.strony[p.k].seo = { title: '', desc: '' }), id = p.k;
       h += '<section class="cmsp-blk"><h2>' + esc(p.crumb) + ' <small>' + esc(p.url) + '</small></h2><div class="cmsp-fld"><label for="seo-t-' + id + '">Tytuł strony (title) <span class="cmsp-cnt"><b data-cn="t' + id + '">' + s.title.length + '</b>/60</span></label><input id="seo-t-' + id + '" type="text" data-p="strony.' + p.k + '.seo.title" data-cnt="t' + id + '" value="' + esc(s.title) + '"></div>' +
         '<div class="cmsp-fld"><label for="seo-d-' + id + '">Opis (meta description) <span class="cmsp-cnt"><b data-cn="d' + id + '">' + s.desc.length + '</b> (zalecane 140–160)</span></label><textarea id="seo-d-' + id + '" rows="3" data-p="strony.' + p.k + '.seo.desc" data-cnt="d' + id + '">' + esc(s.desc) + '</textarea></div></section>';
     });
@@ -467,6 +497,11 @@
       var a = e.target.closest('[data-act]'); if (!a) return; var act = a.getAttribute('data-act');
       if (act === 'view') close(); if (act === 'retry') save().catch(function () {}); if (act === 'reload') location.reload();
       if (act === 'logout') { flush().catch(function () {}).then(function () { return api('/api/logout', { method: 'POST' }).catch(function () {}); }).then(function () { location.reload(); }); }
+      var kr = a.closest('[data-k]'), kk = a.getAttribute('data-k') || (kr && kr.getAttribute('data-k'));
+      if (act === 'katadd') { var inp = $('#kat-n', root), nm = inp.value.trim(), er = $('#kat-e', root); if (nm.length < 2) { er.textContent = 'Wpisz nazwę kategorii (min. 2 znaki).'; inp.focus(); return; } var nk = katAdd(nm); toast('Dodano kategorię. Wgraj teraz zdjęcia.'); render(nk); return; }
+      if (act === 'katup' || act === 'katdown') { var L = katList(), ix = L.indexOf(kk), jx = act === 'katup' ? ix - 1 : ix + 1; if (jx < 0 || jx >= L.length) return; var tmp = L[ix]; L[ix] = L[jx]; L[jx] = tmp; touched(); render('kategorie'); return; }
+      if (act === 'katon') { S.st.strony[kk].on = S.st.strony[kk].on === false; touched(); render('kategorie'); return; }
+      if (act === 'katdel') { confirmBtn(a, function () { katDel(kk); toast('Usunięto kategorię. Poprzedni stan zostaje w kopii zapisów.'); render('kategorie'); }); return; }
       if (act === 'goto') { S.pv && S.pv.goto(a.getAttribute('data-sec')); return; }
       if (act === 'show') showOnSite(a.getAttribute('data-pg'), a.getAttribute('data-sec'));
     });
@@ -493,7 +528,7 @@
     flush().catch(function () {}).then(function () {
       var key = (D.body.className.match(/np-p-([\w-]+)/) || [])[1];
       if (key === pk || (pk === 'home' && key === 'home')) { teardown(); refreshSite(); flash(sec); }
-      else { try { sessionStorage.setItem('np_flash', sec || ''); } catch (e) {} location.href = NPR.pageByKey(pk).url + (sec ? '#' + sec : ''); }
+      else { try { sessionStorage.setItem('np_flash', sec || ''); } catch (e) {} location.href = NPR.pageByKey(pk, S.st).url + (sec ? '#' + sec : ''); }
     });
   }
   function flash(sec) {

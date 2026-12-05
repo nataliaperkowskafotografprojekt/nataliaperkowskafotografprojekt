@@ -117,11 +117,14 @@
         ]
       }
   };
-  PFN.forEach(function (c) {
-    pages[c[0]] = {
+  function pfSchema(key, name) {
+    var c = [key, name];
+    return {
       t: 'Portfolio: ' + c[1], d: 'Galeria (5 kolumn) i tekst SEO pod zdjęciami. Zdjęcia najlepiej w pionie (proporcje 2:3).', page: c[0],
       blocks: [
+        { t: 'Kategoria', sec: 'start', fields: [X('strony.' + c[0] + '.on', 'Pokazuj tę kategorię na stronie i w menu', 'check', { def: true })], custom: 'pfAkcje' },
         { t: 'Nagłówek i nazwa w menu', sec: 'start', fields: [X('strony.' + c[0] + '.h1', 'Nagłówek (H1)'), X('strony.' + c[0] + '.menu', 'Nazwa w menu i na kafelku')] },
+        { t: 'Wyniki w Google', sec: 'start', fields: [X('strony.' + c[0] + '.seo.title', 'Tytuł strony (title, do ok. 60 znaków)', 'text', { max: 70 }), X('strony.' + c[0] + '.seo.desc', 'Opis (140–160 znaków)', 'area', { rows: 3, max: 200 })] },
         { t: 'Zdjęcia w galerii', sec: 'start', lists: [{
           p: 'strony.' + c[0] + '.zdjecia', l: 'Zdjęcia', add: '+ Dodaj zdjęcie', name: 'zdjęcie', title: 'alt', thumb: 'img', hide: 'widoczna',
           make: function () { return { img: '', alt: '', widoczna: true }; }, req: ['img'], fields: IMGALT('img', 'alt').map(function (f) { if (f.t === 'img') f.req = 1; return f; }).concat([X('widoczna', 'Pokazuj na stronie', 'check')])
@@ -129,18 +132,20 @@
         { t: 'Tekst SEO pod galerią', sec: 'tekst', fields: [AREA('strony.' + c[0] + '.tekst', 'Tekst', { rows: 22, hint: FMT })], note: 'Dobry tekst: nagłówek sekcji „# …” z nazwą usługi i miejscowością, śródtytuły „## …”, cienka linia „---”, a niżej opisy miejsc (Łańcut, Rzeszów, Przeworsk, Leżajsk).' }
       ]
     };
-  });
+  }
+  PFN.forEach(function (c) { pages[c[0]] = pfSchema(c[0], c[1]); });
   pages.home.blocks.push(pages.opinie.blocks[0]);
   window.NP_SCHEMA = {
     nav: [
       { g: 'Przegląd', items: [['pulpit', 'Pulpit']] },
       { g: 'Strona główna', items: [['home', 'Slider i „Dlaczego warto?”'], ['opinie', 'Opinie']] },
-      { g: 'Portfolio', items: [['portfolio', 'Strona przeglądowa'], ['pf-dzieci-rodzina', 'Dzieci / Rodzina'], ['pf-kobieta', 'Kobieta'], ['pf-pary', 'Pary'], ['pf-ciaza', 'Ciąża'], ['pf-lifestyle', 'Lifestyle']] },
+      { g: 'Portfolio', items: [['portfolio', 'Strona przeglądowa'], ['kategorie', 'Kategorie (dodaj / usuń)']] },
       { g: 'Oferta', items: [['cennik', 'Cennik i vouchery'], ['regulamin', 'Regulamin'], ['faq', 'FAQ']] },
       { g: 'Pozostałe strony', items: [['kontakt', 'Kontakt i formularz'], ['blog', 'Blog'], ['o-mnie', 'O mnie']] },
       { g: 'Ustawienia', items: [['wyglad', 'Logo i wygląd'], ['napisy', 'Napisy i przyciski'], ['dane', 'Dane firmy i RODO'], ['sekcje', 'Menu strony'], ['seo', 'SEO (tytuły i opisy)'], ['piksel', 'Piksel Facebooka i integracje'], ['jezyki', 'Wersje językowe'], ['haslo', 'Zmiana hasła'], ['kopia', 'Kopia zapasowa']] }
     ],
     pages: pages,
+    pfSchema: pfSchema,
     slug: slug, today: today, plus: plus
   };
 })();
