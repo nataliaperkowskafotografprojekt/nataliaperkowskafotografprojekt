@@ -123,3 +123,26 @@
 @media (prefers-reduced-motion:reduce){.cmsp-toast,.cmsp-meter i{transition:none}}
 
 .cmsp-warn{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#ffe9a8;color:#4a3800;border:1px solid #d9b44a;border-radius:12px;padding:.8rem 1rem;margin-bottom:1.25rem}
+
+/* ===== układ dzielony: podgląd na żywo po lewej, edycja po prawej ===== */
+.cmsp-main.cmsp-split{display:flex;max-width:none;padding:0;overflow:hidden;gap:0}
+.cmsp-main:not(.cmsp-split){padding:0;overflow:hidden;max-width:none;display:flex}
+.cmsp-edcol{flex:1;min-width:0;overflow:auto;padding:1.5rem clamp(1rem,2vw,2rem) 4rem}
+.cmsp-main:not(.cmsp-split) .cmsp-edcol{max-width:1100px}
+.cmsp-split .cmsp-edcol{flex:0 0 min(460px,38%);border-left:1px solid #D2D1CD;background:#fff}
+.cmsp-pvcol{flex:1;min-width:0;display:flex;flex-direction:column;background:#E7E6E3}
+.cmsp-pvbar{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;border-bottom:1px solid #D2D1CD;background:#F5F4F1;flex-wrap:wrap}
+.cmsp-pvbar strong{font-size:.9rem}.cmsp-pvbar span{flex:1;font-size:.8rem;color:#5C5B58;min-width:8rem}
+.cmsp-pvbar [aria-pressed=true]{background:#161616;color:#fff;border-color:#161616}
+.cmsp-pvbox{flex:1;position:relative;overflow:hidden;min-height:0}
+.cmsp-pvbox .cmsp-if{position:absolute;top:0;border:0;background:#F5F4F1;transform-origin:0 0;pointer-events:auto;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.cmsp-fl{animation:cmspfl 1.6s ease}@keyframes cmspfl{0%,60%{box-shadow:0 0 0 3px #ff4d00;background:#fff3ec}100%{box-shadow:none}}
+/* szuflada edycji elementu */
+.cmsp-mdl{position:fixed;inset:auto 0 0 auto;top:var(--cmsp-top,67px);right:0;left:auto;bottom:0;margin:0;width:min(460px,38vw);max-height:none;height:auto;border:0;border-left:1px solid #D2D1CD;border-radius:0;padding:0;box-shadow:-8px 0 30px rgba(0,0,0,.18);overflow:auto;background:#fff;z-index:5}
+.cmsp-mdl .cmsp-mf{display:block;padding:1.25rem 1.25rem 2rem}
+@media (max-width:1000px){
+  .cmsp-main.cmsp-split{flex-direction:column;overflow:auto}
+  .cmsp-split .cmsp-pvcol{flex:0 0 46vh;min-height:300px;position:sticky;top:0;z-index:2}
+  .cmsp-split .cmsp-edcol{flex:1 0 auto;border-left:0;overflow:visible}
+  .cmsp-mdl{top:auto;width:100vw;height:62vh;border-left:0;border-top:1px solid #D2D1CD}
+}
