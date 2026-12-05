@@ -146,3 +146,4 @@
   .cmsp-split .cmsp-edcol{flex:1 0 auto;border-left:0;overflow:visible}
   .cmsp-mdl{top:auto;width:100vw;height:62vh;border-left:0;border-top:1px solid #D2D1CD}
 }
+.cmsp-rt .cmsp-bd{display:inline-block;width:auto}

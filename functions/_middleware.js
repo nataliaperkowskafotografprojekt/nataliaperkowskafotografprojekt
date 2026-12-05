@@ -35,9 +35,22 @@ export async function onRequest(context) {
       if (!shell.ok) return context.next();
       return new Response(wstrzyknij(await shell.text(), d, 'blog-post', post), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
     }
+    const pfm = /^\/portfolio\/([a-z0-9-]+)\/?(?:index\.html)?$/.exec(url.pathname);
+    if (pfm && env.TRESCI) { // kategorie portfolio dodane / usunięte / przemianowane w panelu
+      const d = await dane(env);
+      if (d && d !== DANE) {
+        const pg = NPR.pageByPath(url.pathname, d);
+        if (!pg) {
+          const nf = await env.ASSETS.fetch(new URL('/404.html', url));
+          return new Response(await nf.text(), { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
+        }
+        const shell = await env.ASSETS.fetch(new URL('/portfolio/', url));
+        if (shell.ok) return new Response(wstrzyknij(await shell.text(), d, pg.k), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
+      }
+    }
     const res = await context.next();
     if (!(res.headers.get('Content-Type') || '').includes('text/html')) return res;
-    const page = NPR.pageByPath(url.pathname);
+    const page = NPR.pageByPath(url.pathname, DANE);
     if (!page || !env.TRESCI) return res;
     const d = await dane(env); if (!d || d === DANE) return res;
     const html = wstrzyknij(await res.text(), d, page.k);
