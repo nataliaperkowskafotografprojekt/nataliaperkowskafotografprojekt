@@ -52,41 +52,74 @@
   function flush() { return S.dirty ? save() : Promise.resolve(); }
   function toast(m) { var t = $('.cmsp-toast', root); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 3200); }
 
-  /* ---------- podgląd sekcji (miniatura na żywo) ---------- */
-  var PREV_CSS = '.np-prev .np-side,.np-prev .np-mbar,.np-prev .np-lock{display:none!important}html.np-prev{scroll-behavior:auto;--hdr:0px;--side:0px}.np-prev body{overflow:hidden;padding:0}.np-prev .np-col{margin-left:0;padding-top:0}.np-prev .np-slider{height:640px;min-height:0}.np-prev [data-rv]{opacity:1!important;transform:none!important}.np-hl{outline:4px solid #ff4d00!important;outline-offset:6px;background-color:rgba(255,77,0,.1)}.np-prev *{animation:none!important}';
-  function Preview(box, pageKey, sec, getSt, now) {
-    var self = this, fr = D.createElement('iframe'), ready = false, hlEl = null;
-    fr.className = 'cmsp-if'; fr.setAttribute('title', 'Podgląd sekcji'); fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.width = 1280; fr.height = 720;
-    function body() { try { return NPR.renderBody(getSt(), pageKey, { preview: true }); } catch (e) { return '<p>Błąd podglądu</p>'; } }
+  /* ---------- podgląd strony na żywo (po lewej): cała podstrona, klik w element = edycja ---------- */
+  var PREV_CSS = '.np-prev .np-lock,.np-prev .np-cb{display:none!important}html.np-prev{scroll-behavior:auto}.np-prev [data-rv]{opacity:1!important;transform:none!important}.np-prev .np-slider{height:700px;min-height:0}.np-prev *{animation:none!important}.np-prev .np-sl{transition:none}[data-f]{cursor:pointer}[data-f]:hover{outline:2px dashed #ff4d00;outline-offset:4px}.np-hl{outline:4px solid #ff4d00!important;outline-offset:6px;background-color:rgba(255,77,0,.1)}.np-prev a,.np-prev .np-sl-cap *{pointer-events:auto}.np-prev .np-sl-cap{pointer-events:none}';
+  function Preview(box, pageKey, getSt) {
+    var self = this, fr = D.createElement('iframe'), ready = false, hlEl = null, mobile = false, ro;
+    fr.className = 'cmsp-if'; fr.setAttribute('title', 'Podgląd strony na żywo');
+    function body() {
+      var o = S.pvOver; try { return NPR.renderBody(getSt(), o ? o.key : pageKey, { preview: true, post: o && o.post, postPath: o && o.postPath }); } catch (e) { return '<p>Błąd podglądu</p>'; }
+    }
     fr.srcdoc = '<!doctype html><html lang="pl" class="js np-prev"><head><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="/assets/css/krytyczny.css"><link rel="stylesheet" href="/assets/css/site.css"><style>' + PREV_CSS + '</style></head><body>' + body() + '</body></html>';
-    function scroll() { try { var d = fr.contentDocument, el = sec && d.getElementById(sec); d.documentElement.scrollTop = el ? el.offsetTop : 0; d.body.scrollTop = el ? el.offsetTop : 0; } catch (e) {} }
-    fr.addEventListener('load', function () { ready = true; scroll(); });
-    function fit() { var s = box.clientWidth / 1280 || 0.3; fr.style.transform = 'scale(' + s + ')'; box.style.height = Math.round(720 * s) + 'px'; }
+    function fit() {
+      var W = mobile ? 390 : 1280, bw = box.clientWidth || 600, bh = box.clientHeight || 600, sc = mobile ? Math.min(1, bw / W, bh / 760) : bw / W;
+      fr.style.width = W + 'px'; fr.style.height = Math.round(bh / sc) + 'px'; fr.style.transform = 'scale(' + sc + ')'; fr.style.left = mobile ? Math.max(0, Math.round((bw - W * sc) / 2)) + 'px' : '0';
+    }
+    function doc() { try { return fr.contentDocument; } catch (e) { return null; } }
+    fr.addEventListener('load', function () {
+      ready = true; var d = doc(); if (!d) return;
+      d.addEventListener('click', function (e) { e.preventDefault(); var el = e.target.closest && e.target.closest('[data-f]'); if (el) editPath(el.getAttribute('data-f')); });
+      d.addEventListener('submit', function (e) { e.preventDefault(); });
+      if (S.pvGoto) { var g = S.pvGoto; S.pvGoto = null; self.goto(g); }
+    });
     box.innerHTML = ''; box.appendChild(fr); fit();
-    var ro = W.ResizeObserver ? new ResizeObserver(fit) : null; ro && ro.observe(box);
-    this.update = function () { if (!ready) return; try { fr.contentDocument.body.innerHTML = body(); hlEl = null; scroll(); } catch (e) {} };
-    this.hl = function (path) {
+    ro = W.ResizeObserver ? new ResizeObserver(fit) : null; ro && ro.observe(box);
+    this.update = function () { if (!ready) return; var d = doc(); if (!d) return; try { var y = d.documentElement.scrollTop; hlEl = null; d.body.innerHTML = body(); d.documentElement.scrollTop = y; } catch (e) {} };
+    this.reload = function () { ready = false; fr.srcdoc = fr.srcdoc.replace(/<body>[\s\S]*<\/body>/, function () { return '<body>' + body() + '</body>'; }); };
+    this.setMobile = function (m) { mobile = !!m; fit(); };
+    this.goto = function (sec) {
+      var d = doc(); if (!ready || !d) { S.pvGoto = sec; return; }
+      var el = sec && sec !== 'start' && d.getElementById(sec), w = fr.contentWindow;
+      try { w.scrollTo({ top: el ? Math.max(0, el.getBoundingClientRect().top + w.scrollY - 16) : 0, behavior: 'smooth' }); } catch (e) {}
+    };
+    this.hl = function (path, scroll) {
+      var d = doc(); if (!d) return false;
       try {
-        var d = fr.contentDocument; if (hlEl) hlEl.classList.remove('np-hl'); hlEl = path ? d.querySelector('[data-f="' + path + '"]') : null;
-        if (hlEl) { hlEl.classList.add('np-hl'); hlEl.scrollIntoView({ block: 'center' }); }
-      } catch (e) {}
+        if (hlEl) hlEl.classList.remove('np-hl'); hlEl = path ? d.querySelector('[data-f="' + path + '"]') : null;
+        if (!hlEl) return false;
+        hlEl.classList.add('np-hl');
+        var sl = hlEl.closest('.np-sl'); if (sl) { [].forEach.call(d.querySelectorAll('.np-sl'), function (x) { x.classList.toggle('on', x === sl); }); }
+        if (scroll) hlEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return true;
+      } catch (e) { return false; }
     };
     this.destroy = function () { ro && ro.disconnect(); };
   }
-  function mountPreviews(scope, pageKey) {
-    var mk = function (box) {
-      var bi = box.getAttribute('data-bi'), pg = SC.pages[S.page], bl = pg.blocks[bi];
-      var p = new Preview(box, pg.page, box.getAttribute('data-sec') || bl.sec, function () { return S.st; });
-      S.previews.push(p); box._p = p;
-    };
-    var boxes = $$('.cmsp-prev[data-bi]', scope);
-    if (!W.IntersectionObserver) return boxes.forEach(mk);
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !e.target._p) { mk(e.target); io.unobserve(e.target); } }); }, { rootMargin: '300px' });
-    boxes.forEach(function (b) { io.observe(b); });
-    S.io = io;
+  function updatePreviews() { clearTimeout(updatePreviews._t); updatePreviews._t = setTimeout(function () { S.previews.forEach(function (p) { p.update(); }); }, 120); }
+  function killPreviews() { S.previews.forEach(function (p) { p.destroy(); }); S.previews = []; S.pv = null; }
+  function closeModals() { $$('.cmsp-mdl').forEach(function (d) { d._close && d._close(); }); }
+  /* klik w podglądzie → pole formularza albo okno elementu listy (także na innej podstronie panelu) */
+  function findPage(path) {
+    var keys = Object.keys(SC.pages);
+    for (var i = 0; i < keys.length; i++) {
+      var bl = SC.pages[keys[i]].blocks || [];
+      for (var j = 0; j < bl.length; j++) {
+        if ((bl[j].fields || []).some(function (f) { return f.p === path; })) return keys[i];
+        if ((bl[j].lists || []).some(function (L) { return path.indexOf(L.p + '.') === 0; })) return keys[i];
+      }
+    }
+    return null;
   }
-  function updatePreviews() { clearTimeout(updatePreviews._t); updatePreviews._t = setTimeout(function () { S.previews.forEach(function (p) { p.update(); }); }, 150); }
-  function killPreviews() { S.previews.forEach(function (p) { p.destroy(); }); S.previews = []; S.io && S.io.disconnect(); }
+  function flashFld(el) { var f = el.closest('.cmsp-fld') || el; f.classList.add('cmsp-fl'); setTimeout(function () { f.classList.remove('cmsp-fl'); }, 1800); }
+  function editPath(path, tried) {
+    if (!path) return; closeModals();
+    var el = $('[data-hp="' + path + '"]', main);
+    if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { el.focus({ preventScroll: true }); } catch (e) {} flashFld(el); return; }
+    var m = path.match(/^(.*)\.(\d+)\.([^.]+)$/);
+    if (m && S.lists[m[1]]) { openModal(S.lists[m[1]], Number(m[2])); setTimeout(function () { var f = $('.cmsp-mdl [data-p="' + m[3] + '"]'); f && f.focus(); }, 60); return; }
+    var tp = !tried && findPage(path);
+    if (tp) { render(tp); setTimeout(function () { editPath(path, true); }, 80); }
+  }
 
   /* ---------- pola formularzy ---------- */
   var BGT = [['zdjecie', 'Zdjęcie'], ['wideo', 'Wideo'], ['kolor', 'Kolor']];
@@ -97,7 +130,7 @@
   function fld(f, rootObj, pre) {
     var id = 'cmsp-f' + (++UID), v = get(rootObj, f.p), hp = (pre || '') + f.p, at = ' id="' + id + '" data-p="' + esc(f.p) + '" data-hp="' + esc(hp) + '"';
     var lab = '<label for="' + id + '">' + esc(f.l) + (f.req ? ' <span aria-hidden="true">*</span>' : '') + '</label>', hint = f.hint ? '<small class="cmsp-hint">' + esc(f.hint) + '</small>' : '';
-    if (f.t === 'check') return '<div class="cmsp-fld cmsp-chk"><label><input type="checkbox"' + at + ' data-t="check"' + (v ? ' checked' : '') + '> ' + esc(f.l) + '</label>' + hint + '</div>';
+    if (f.t === 'check') return '<div class="cmsp-fld cmsp-chk"><label><input type="checkbox"' + at + ' data-t="check"' + ((f.def ? v !== false : v) ? ' checked' : '') + '> ' + esc(f.l) + '</label>' + hint + '</div>';
     if (f.t === 'area') return '<div class="cmsp-fld">' + lab + '<textarea' + at + ' rows="' + (f.rows || 4) + '"' + (f.max ? ' maxlength="' + f.max + '"' : '') + '>' + esc(v == null ? '' : v) + '</textarea>' + hint + '</div>';
     if (f.t === 'sel') return '<div class="cmsp-fld">' + lab + '<select' + at + (f.num ? ' data-num="1"' : '') + '>' + optList(f).map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v == null ? '' : v) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' + hint + '</div>';
     if (f.t === 'range') return '<div class="cmsp-fld">' + lab + '<div class="cmsp-rng"><input type="range" min="0" max="80" step="5"' + at + ' data-num="1" value="' + (v || 0) + '"><output>' + (v || 0) + '%</output></div>' + hint + '</div>';
@@ -162,7 +195,11 @@
       th.innerHTML = '<span>Wgrywanie…</span>';
       upload(f).then(function (url) { inp.value = url; inp.dispatchEvent(new Event('input', { bubbles: true })); toast('Zdjęcie wgrane.'); }).catch(function (er) { th.innerHTML = '<span>błąd</span>'; toast(er.message || 'Nie udało się wgrać zdjęcia.'); });
     });
-    var hl = function (e) { var el = e.target.closest && e.target.closest('[data-hp]'); if (el && previewRef()) previewRef().hl(el.getAttribute('data-hp')); };
+    var hl = function (e) {
+      var el = e.target.closest && e.target.closest('[data-hp]'), pv = previewRef(); if (!el || !pv) return;
+      var foc = e.type === 'focusin', ok = pv.hl(el.getAttribute('data-hp'), foc);
+      if (!ok && foc) { var b = el.closest('.cmsp-blk'); b && pv.goto(b.getAttribute('data-sec')); }
+    };
     box.addEventListener('focusin', hl); box.addEventListener('mouseover', hl);
   }
 
@@ -210,31 +247,34 @@
     if (act === 'del') return confirmBtn(a, function () { arr.splice(i, 1); touched(); toast('Usunięto.'); refreshList(L); });
   }
 
-  /* ---------- okno edycji elementu listy (dwie kolumny: formularz + podgląd na żywo) ---------- */
+  /* ---------- panel boczny edycji elementu listy (podgląd po lewej pokazuje zmiany na żywo) ---------- */
   function openModal(L, i) {
-    var arr = get(S.st, L.p), edit = i >= 0, orig = edit ? clone(arr[i]) : null, draft = edit ? clone(arr[i]) : L.make(), prev;
-    var pg = SC.pages[S.page], idx = edit ? i : (L.newTop ? 0 : arr.length), pre = L.p + '.' + idx + '.';
+    closeModals();
+    var arr = get(S.st, L.p), edit = i >= 0, orig = edit ? clone(arr[i]) : null, draft = edit ? clone(arr[i]) : L.make();
+    var idx = edit ? i : (L.newTop ? 0 : arr.length), pre = L.p + '.' + idx + '.';
     var d = D.createElement('dialog'); d.className = 'cmsp-mdl'; d.setAttribute('aria-labelledby', 'cmsp-mt');
-    d.innerHTML = '<div class="cmsp-mc"><form class="cmsp-mf" novalidate><h2 id="cmsp-mt">' + (edit ? 'Edytuj: ' : 'Dodaj: ') + esc(L.name) + '</h2>' + L.fields.map(function (f) { return fld(f, draft, pre).replace(/data-hp="[^"]*"/, function (m) { return m; }); }).join('') +
-      '<p class="cmsp-merr" role="alert"></p><div class="cmsp-mb"><button type="submit" class="cmsp-b">' + (edit ? 'Zapisz zmiany' : 'Dodaj') + '</button><button type="button" class="cmsp-b2" data-cancel>Anuluj</button>' + (edit ? '<button type="button" class="cmsp-b2 cmsp-danger" data-del>Usuń</button>' : '') + '</div></form>' +
-      '<aside class="cmsp-mp"><details open><summary>Podgląd tej sekcji na żywo</summary><div class="cmsp-prev"></div></details></aside></div>';
-    root.appendChild(d); d.showModal();
-    // modalne pola mają ścieżki względne do elementu (draft), a do podświetlenia — bezwzględne
+    d.innerHTML = '<form class="cmsp-mf" novalidate><h2 id="cmsp-mt">' + (edit ? 'Edytuj: ' : 'Dodaj: ') + esc(L.name) + '</h2>' + L.fields.map(function (f) { return fld(f, draft, pre); }).join('') +
+      '<p class="cmsp-merr" role="alert"></p><div class="cmsp-mb"><button type="submit" class="cmsp-b">' + (edit ? 'Zapisz zmiany' : 'Dodaj') + '</button><button type="button" class="cmsp-b2" data-cancel>Anuluj</button>' + (edit ? '<button type="button" class="cmsp-b2 cmsp-danger" data-del>Usuń</button>' : '') + '</div></form>';
+    root.appendChild(d); d.show(); root.classList.add('cmsp-drawer');
     $$('[data-hp]', d).forEach(function (el) { el.setAttribute('data-hp', pre + el.getAttribute('data-p')); });
     function getSt() { var t = clone(S.st), a = get(t, L.p); if (edit) a[i] = draft; else if (L.newTop) a.unshift(draft); else a.push(draft); return t; }
-    var pbox = $('.cmsp-prev', d); prev = new Preview(pbox, pg.page, (L.secOf ? L.secOf(draft) : null) || (pg.blocks.filter(function (b) { return (b.lists || []).indexOf(L) >= 0; })[0] || {}).sec, getSt);
-    var upd = function () { clearTimeout(upd._t); upd._t = setTimeout(function () { prev.update(); }, 120); };
-    bindFields(d, function () { return draft; }, upd, function () { return prev; });
+    S.draft = null;
+    var isPost = L.p === 'strony.blog.wpisy';
+    function sync() { S.draft = getSt(); S.pvOver = isPost ? { key: 'blog-post', post: draft, postPath: pre } : null; S.pv && S.pv.update(); }
+    sync();
+    if (S.pv) { if (isPost) S.pv.reload(); setTimeout(function () { var f = L.fields.filter(function (x) { return x.t === 'img'; })[0]; S.pv && S.pv.hl(pre + (f ? f.p : ''), true); }, 250); }
+    var upd = function () { clearTimeout(upd._t); upd._t = setTimeout(sync, 90); };
+    bindFields(d, function () { return draft; }, upd, function () { return S.pv; });
     var form = $('form', d), er = $('.cmsp-merr', d);
-    function close() { prev.destroy(); d.close(); d.remove(); }
-    d.addEventListener('cancel', function (ev) { ev.preventDefault(); close(); });
+    function close() { clearTimeout(upd._t); S.draft = null; var had = S.pvOver; S.pvOver = null; root.classList.remove('cmsp-drawer'); d._close = null; d.close(); d.remove(); if (S.pv) { had ? S.pv.reload() : S.pv.update(); } }
+    d._close = close;
+    d.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); close(); } });
     $('[data-cancel]', d).addEventListener('click', close);
     var del = $('[data-del]', d); if (del) del.addEventListener('click', function () { confirmBtn(del, function () { arr.splice(i, 1); touched(); close(); toast('Usunięto.'); render(S.page); }); });
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var miss = L.fields.filter(function (f) { return f.req && !String(get(draft, f.p) || '').trim(); })[0];
       if (miss) { er.textContent = 'Uzupełnij pole: ' + miss.l.replace(/\s*—.*$/, '') + '.'; var inp = $('[data-p="' + miss.p + '"]', d); inp && inp.focus(); return; }
-      (L.req || []).forEach(function () {});
       if (draft.od && draft['do'] && draft['do'] < draft.od) { er.textContent = 'Data końca nie może być wcześniejsza niż data startu.'; return; }
       if (L.before) L.before(draft, arr);
       if (edit) arr[i] = draft; else if (L.newTop) arr.unshift(draft); else arr.push(draft);
@@ -264,24 +304,35 @@
   }
   function secLabel(b) { return b.t; }
   function renderSchemaPage(id) {
-    var pg = SC.pages[id], h = pageHead(id, pg.t, pg.d, pg.page, (pg.blocks[0] || {}).sec) + '<datalist id="cmsp-dl-kat">' + uniq([]).map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist>';
+    var pg = SC.pages[id], h = pageHead(id, pg.t, pg.d) + '<datalist id="cmsp-dl-kat"></datalist>';
     pg.blocks.forEach(function (b, bi) {
-      h += '<section class="cmsp-blk" data-bi="' + bi + '"><div class="cmsp-bh"><h2>' + esc(b.t) + '</h2><button type="button" class="cmsp-b2" data-act="show" data-pg="' + pg.page + '" data-sec="' + (b.sec || '') + '">Pokaż na stronie</button></div>' +
-        '<div class="cmsp-pcard"><p>Ta zmiana dotyczy sekcji: <strong>' + esc(secLabel(b)) + '</strong></p><div class="cmsp-prev" data-bi="' + bi + '" data-sec="' + (b.sec || '') + '"></div></div>' +
+      h += '<section class="cmsp-blk" data-bi="' + bi + '" data-sec="' + (b.sec || '') + '"><div class="cmsp-bh"><h2>' + esc(b.t) + '</h2>' + (pg.page ? '<button type="button" class="cmsp-b2" data-act="goto" data-sec="' + (b.sec || '') + '">Pokaż w podglądzie</button>' : '') + '</div>' +
         (b.note ? '<p class="cmsp-note">' + esc(b.note) + '</p>' : '') + '<div class="cmsp-fields" data-bi="' + bi + '">' + (b.fields || []).map(function (f) { return fld(f, S.st); }).join('') + '</div>' + (b.custom ? CUSTOM[b.custom]() : '');
       (b.lists || []).forEach(function (L) { S.lists[L.p] = L; h += listHtml(L); });
       h += '</section>';
     });
     return h;
   }
+  function mountPreview(box, pk) {
+    var bar = $('.cmsp-pvbar', box.parentNode);
+    S.pv = new Preview(box, pk, function () { return S.draft || S.st; }); S.previews = [S.pv];
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-vw]'); if (!b) return;
+      $$('[data-vw]', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      S.pv.setMobile(b.getAttribute('data-vw') === 'm');
+    });
+  }
   function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
   function render(id) {
     killPreviews(); S.page = id; S.lists = {};
-    var fn = CUSTOM_PAGES[id]; main.innerHTML = fn ? fn() : renderSchemaPage(id);
+    var fn = CUSTOM_PAGES[id], pg = SC.pages[id], split = !fn && pg && pg.page;
+    S.draft = null; S.pvOver = null; closeModals();
+    main.className = 'cmsp-main' + (split ? ' cmsp-split' : '');
+    main.innerHTML = split ? '<div class="cmsp-pvcol"><div class="cmsp-pvbar" role="toolbar" aria-label="Widok podglądu"><strong>Podgląd na żywo</strong><span>Kliknij element, aby go edytować</span><button type="button" class="cmsp-b2" data-vw="d" aria-pressed="true">Komputer</button><button type="button" class="cmsp-b2" data-vw="m" aria-pressed="false">Telefon</button></div><div class="cmsp-pvbox"></div></div><div class="cmsp-edcol">' + renderSchemaPage(id) + '</div>' : '<div class="cmsp-edcol">' + (fn ? fn() : renderSchemaPage(id)) + '</div>';
     refreshNavCounts();
-    if (!fn) mountPreviews(main);
+    if (split) mountPreview($('.cmsp-pvbox', main), pg.page);
     if (CUSTOM_PAGES_AFTER[id]) CUSTOM_PAGES_AFTER[id]();
-    main.scrollTop = 0; var h1 = $('#cmsp-h1', main); h1 && h1.focus({ preventScroll: true });
+    var ec = $('.cmsp-edcol', main); ec && (ec.scrollTop = 0); var h1 = $('#cmsp-h1', main); h1 && h1.focus({ preventScroll: true });
   }
 
   /* ---------- strony własne ---------- */
@@ -408,7 +459,7 @@
       '<div class="cmsp-body"><nav class="cmsp-nav" aria-label="Menu panelu">' + navHtml() + '</nav><main class="cmsp-main" id="cmsp-main"></main></div><div class="cmsp-toast" role="status" aria-live="polite"></div>';
     D.body.appendChild(root); main = $('#cmsp-main', root);
     // pola stron
-    bindFields(main, function () { return S.st; }, function (el) { touched(); if (el.hasAttribute('data-cnt')) return; var b = el.closest('.cmsp-blk'); }, function () { var b = D.activeElement && D.activeElement.closest && D.activeElement.closest('.cmsp-blk'); var pb = b && $('.cmsp-prev', b); return pb && pb._p; });
+    bindFields(main, function () { return S.st; }, function (el) { touched(); if (el.hasAttribute('data-cnt')) return; var b = el.closest('.cmsp-blk'); }, function () { return S.pv; });
     main.addEventListener('click', listClick);
     root.addEventListener('click', function (e) {
       var g = e.target.closest('[data-go]'); if (g) { render(g.getAttribute('data-go')); return; }
@@ -416,6 +467,7 @@
       var a = e.target.closest('[data-act]'); if (!a) return; var act = a.getAttribute('data-act');
       if (act === 'view') close(); if (act === 'retry') save().catch(function () {}); if (act === 'reload') location.reload();
       if (act === 'logout') { flush().catch(function () {}).then(function () { return api('/api/logout', { method: 'POST' }).catch(function () {}); }).then(function () { location.reload(); }); }
+      if (act === 'goto') { S.pv && S.pv.goto(a.getAttribute('data-sec')); return; }
       if (act === 'show') showOnSite(a.getAttribute('data-pg'), a.getAttribute('data-sec'));
     });
     root.addEventListener('input', function (e) { var c = e.target.closest('[data-cnt]'); if (c) { afterEdit(c, root); touched(); S.st && set(S.st, c.getAttribute('data-p'), c.value); } });

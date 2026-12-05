@@ -6,7 +6,7 @@
   var today = function () { return new Date().toISOString().slice(0, 10); };
   var plus = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   var slug = function (s) { return String(s || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sekcja'; };
-  var IMGALT = function (img, alt) { return [X(img, 'Zdjęcie', 'img'), X(alt, 'Opis zdjęcia (alt) — co przedstawia, dla czytników ekranu i Google', 'text', { max: 140 })]; };
+  var IMGALT = function (img, alt, on) { var a = [X(img, 'Zdjęcie', 'img'), X(alt, 'Opis zdjęcia (alt) — co przedstawia, dla czytników ekranu i Google', 'text', { max: 140 })]; if (on) a.push(X(on, 'Pokazuj to zdjęcie na stronie', 'check', { def: true })); return a; };
   var FMT = 'Formatowanie: *kursywa*, **pogrubienie**, pusta linia = nowy akapit. Wiersz zaczynający się od „# ” to nagłówek sekcji, od „## ” — śródtytuł, a wiersz „---” daje cienką linię.';
 
   var PFN = [['pf-dzieci-rodzina', 'Dzieci / Rodzina'], ['pf-kobieta', 'Kobieta'], ['pf-pary', 'Pary'], ['pf-ciaza', 'Ciąża'], ['pf-lifestyle', 'Lifestyle']];
@@ -16,9 +16,9 @@
       blocks: [{ t: 'Nagłówek podstrony', sec: 'start', fields: [X('strony.blog.tlo.h1', 'Nagłówek (H1)'), AREA('strony.blog.tlo.wstep', 'Krótkie wprowadzenie', { rows: 2 })] }, {
         t: 'Wpisy', sec: 'start', lists: [{
           p: 'strony.blog.wpisy', l: 'Wpisy bloga', add: '+ Dodaj wpis', name: 'wpis', title: 'tytul', thumb: 'img', status: true, newTop: true,
-          make: function () { return { tytul: '', slug: '', skrot: '', tresc: '', data: today(), od: today(), wstrzymaj: false, img: '', alt: '' }; }, req: ['tytul', 'tresc'],
+          make: function () { return { tytul: '', slug: '', skrot: '', tresc: '', data: today(), od: today(), wstrzymaj: false, img: '', alt: '', imgOn: true }; }, req: ['tytul', 'tresc'],
           before: function (it, all) { if (!it.slug) { var b = slug(it.tytul), id = b, n = 2; while (all.some(function (x) { return x !== it && x.slug === id; })) id = b + '-' + n++; it.slug = id; } },
-          fields: [X('tytul', 'Tytuł', 'text', { req: 1 }), AREA('skrot', 'Krótki opis na liście i w Google (1–2 zdania)', { rows: 2, max: 170 }), AREA('tresc', 'Treść wpisu', { hint: FMT, req: 1, rows: 14 }), X('data', 'Data wpisu', 'date'), X('od', 'Opublikuj od (data)', 'date'), X('wstrzymaj', 'Wstrzymaj (ukryj na stronie)', 'check')].concat(IMGALT('img', 'alt'))
+          fields: [X('tytul', 'Tytuł', 'text', { req: 1 }), AREA('skrot', 'Krótki opis na liście i w Google (1–2 zdania)', { rows: 2, max: 170 }), AREA('tresc', 'Treść wpisu', { hint: FMT, req: 1, rows: 14 }), X('data', 'Data wpisu', 'date'), X('od', 'Opublikuj od (data)', 'date'), X('wstrzymaj', 'Wstrzymaj (ukryj na stronie)', 'check')].concat(IMGALT('img', 'alt', 'imgOn'))
         }]
       }]
     },
@@ -29,11 +29,11 @@
         {
           t: 'Dostępne pakiety', sec: 'pakiety', fields: [X('strony.cennik.pakiety.h2', 'Tytuł sekcji'), X('strony.cennik.pakiety.btn', 'Tekst przycisku pod pakietem'), AREA('strony.cennik.uwaga', 'Uwaga pod pakietami', { rows: 2 })], lists: [{
             p: 'pakiety', l: 'Pakiety', add: '+ Dodaj pakiet', name: 'pakiet', title: 'nazwa', thumb: 'img', hide: 'widoczna', sumf: ['cena'],
-            make: function () { return { nazwa: '', szczegoly: '', cena: '[DO UZUPEŁNIENIA]', img: '', alt: '', widoczna: true }; }, req: ['nazwa'],
-            fields: [X('nazwa', 'Nazwa pakietu', 'text', { req: 1 }), AREA('szczegoly', 'Szczegóły (każda linia osobno; pusta linia = odstęp; **pogrubienie**)', { rows: 7 }), X('cena', 'Cena (np. 450 zł)'), X('widoczna', 'Pokazuj na stronie', 'check')].concat(IMGALT('img', 'alt'))
+            make: function () { return { nazwa: '', szczegoly: '', cena: '[DO UZUPEŁNIENIA]', img: '', alt: '', imgOn: true, widoczna: true }; }, req: ['nazwa'],
+            fields: [X('nazwa', 'Nazwa pakietu', 'text', { req: 1 }), AREA('szczegoly', 'Szczegóły (każda linia osobno; pusta linia = odstęp; **pogrubienie**)', { rows: 7 }), X('cena', 'Cena (np. 450 zł)'), X('widoczna', 'Pokazuj pakiet na stronie', 'check')].concat(IMGALT('img', 'alt', 'imgOn'))
           }]
         },
-        { t: 'Vouchery', sec: 'vouchery', fields: [X('strony.cennik.vouchery.h2', 'Tytuł'), AREA('strony.cennik.vouchery.tekst', 'Tekst', { rows: 6, hint: FMT }), X('strony.cennik.vouchery.btn', 'Tekst przycisku')].concat(IMGALT('strony.cennik.vouchery.img', 'strony.cennik.vouchery.alt')), lists: [{ p: 'strony.cennik.vouchery.przyklady', l: 'Przykładowe vouchery', add: '+ Dodaj voucher', name: 'voucher', title: 'nazwa', hide: 'widoczna', sumf: ['cena'], make: function () { return { nazwa: '', opis: '', cena: '', widoczna: true }; }, req: ['nazwa'], fields: [X('nazwa', 'Nazwa vouchera', 'text', { req: 1 }), AREA('opis', 'Krótki opis', { rows: 4 }), X('cena', 'Wartość (np. 350 zł)'), X('widoczna', 'Pokazuj na stronie', 'check')] }] }
+        { t: 'Vouchery', sec: 'vouchery', fields: [X('strony.cennik.vouchery.h2', 'Tytuł'), AREA('strony.cennik.vouchery.tekst', 'Tekst', { rows: 6, hint: FMT }), X('strony.cennik.vouchery.btn', 'Tekst przycisku')].concat(IMGALT('strony.cennik.vouchery.img', 'strony.cennik.vouchery.alt', 'strony.cennik.vouchery.imgOn')), lists: [{ p: 'strony.cennik.vouchery.przyklady', l: 'Przykładowe vouchery', add: '+ Dodaj voucher', name: 'voucher', title: 'nazwa', hide: 'widoczna', sumf: ['cena'], make: function () { return { nazwa: '', opis: '', cena: '', widoczna: true }; }, req: ['nazwa'], fields: [X('nazwa', 'Nazwa vouchera', 'text', { req: 1 }), AREA('opis', 'Krótki opis', { rows: 4 }), X('cena', 'Wartość (np. 350 zł)'), X('widoczna', 'Pokazuj na stronie', 'check')] }] }
       ]
     },
     home: {
@@ -62,7 +62,7 @@
     },
     'o-mnie': {
       t: 'O mnie', d: 'Zdjęcie po lewej, tekst po prawej.', page: 'o-mnie',
-      blocks: [{ t: 'Kilka słów o mnie', sec: 'start', fields: [X('strony.o-mnie.h1', 'Nagłówek (H1)'), X('strony.o-mnie.cytat', 'Cytat (kursywą pod nagłówkiem)'), AREA('strony.o-mnie.tekst', 'Tekst', { rows: 12, hint: FMT })].concat(IMGALT('strony.o-mnie.img', 'strony.o-mnie.alt')) }]
+      blocks: [{ t: 'Kilka słów o mnie', sec: 'start', fields: [X('strony.o-mnie.h1', 'Nagłówek (H1)'), X('strony.o-mnie.cytat', 'Cytat (kursywą pod nagłówkiem)'), AREA('strony.o-mnie.tekst', 'Tekst', { rows: 12, hint: FMT })].concat(IMGALT('strony.o-mnie.img', 'strony.o-mnie.alt', 'strony.o-mnie.imgOn')) }]
     },
     portfolio: {
       t: 'Portfolio — strona przeglądowa', d: 'Strona z kafelkami pięciu kategorii. Zdjęcia i teksty edytujesz w poszczególnych kategoriach (menu po lewej).', page: 'portfolio',
@@ -87,6 +87,14 @@
         { t: 'Informacja RODO pod formularzem', sec: 'formularz', fields: [AREA('rodo.klauzula', 'Treść klauzuli informacyjnej', { rows: 8, hint: 'Znaczniki {administrator}, {adres}, {nip} zastępowane są danymi z „Dane firmy i RODO”.' })] }
       ]
     },
+    napisy: {
+      t: 'Napisy i przyciski', d: 'Teksty przycisków i podpisów, które powtarzają się na całej stronie.', page: 'kontakt',
+      blocks: [
+        { t: 'Przyciski w treści', sec: 'start', fields: [X('teksty.cta_termin', 'Przycisk „Zapytaj o termin”'), X('teksty.cta_cennik', 'Przycisk „Zobacz cennik”'), X('teksty.cta_portfolio', 'Przycisk „Zobacz portfolio”'), X('teksty.vouch_btn', 'Przycisk przy voucherach'), X('teksty.faq_cta', 'Przycisk pod FAQ'), X('teksty.blog_czytaj', 'Blog: „Czytaj dalej”'), X('teksty.blog_wszystkie', 'Blog: link „wszystkie wpisy”'), X('teksty.blog_cta', 'Blog: przycisk pod wpisem'), X('teksty.blog_wiecej', 'Blog: przycisk „Więcej wpisów”')] },
+        { t: 'Formularz kontaktowy', sec: 'formularz', fields: [X('teksty.f_imie', 'Pole: Imię'), X('teksty.f_nazwisko', 'Pole: Nazwisko'), X('teksty.f_email', 'Pole: E-mail'), X('teksty.f_wiadomosc', 'Pole: Wiadomość'), X('teksty.f_wyslij', 'Przycisk wysyłania')] },
+        { t: 'Telefon i menu', sec: 'start', fields: [X('teksty.mbar_dzwon', 'Pasek na telefonie: „Zadzwoń”'), X('teksty.mbar_napisz', 'Pasek na telefonie: „Napisz”'), X('teksty.menu_label', 'Przycisk menu na telefonie')] }
+      ]
+    },
     wyglad: {
       t: 'Logo i wygląd', d: 'Logo klientki oraz efekty strony.', page: 'home',
       blocks: [
@@ -97,7 +105,7 @@
       dane: {
         t: 'Dane firmy i RODO', d: 'Dane administratora i klauzula informacyjna pod formularzem. Wpisz brakujące dane: adres i NIP.', page: 'kontakt',
         blocks: [
-          { t: 'Firma', sec: 'start', fields: [X('firma.nazwa', 'Nazwa firmy'), X('firma.osoba', 'Imię i nazwisko'), X('firma.specjalizacja', 'Specjalizacja'), X('firma.region', 'Województwo / region'), AREA('firma.opisKrotki', 'Krótki opis firmy (Google)', { rows: 2 }), X('domena', 'Adres strony (https://domena.pl)', 'url')] },
+          { t: 'Firma', sec: 'start', fields: [X('firma.nazwa', 'Nazwa firmy'), X('firma.osoba', 'Imię i nazwisko'), X('firma.specjalizacja', 'Specjalizacja'), X('firma.region', 'Województwo / region'), AREA('firma.opisKrotki', 'Krótki opis firmy (Google)', { rows: 2 }), X('domena', 'Adres strony (https://domena.pl)', 'url'), X('stopka.autor', 'Stopka: podpis autora strony'), X('stopka.autorUrl', 'Stopka: link autora strony', 'url')] },
           { t: 'Administrator danych (RODO)', sec: 'formularz', fields: [AREA('rodo.administrator', 'Administrator danych', { rows: 2 }), X('rodo.adres', 'Adres administratora'), X('rodo.nip', 'NIP'), AREA('rodo.klauzula', 'Treść klauzuli informacyjnej pod formularzem', { rows: 10, hint: 'Znaczniki {administrator}, {adres}, {nip} zastępowane są danymi powyżej. Nie dodawaj obowiązkowej zgody — wysłanie zapytania jej nie wymaga.' }), AREA('strony.polityka.dodatek', 'Dodatkowy tekst na końcu Polityki prywatności (opcjonalnie)', { rows: 4 })] }
         ]
       },
@@ -122,6 +130,7 @@
       ]
     };
   });
+  pages.home.blocks.push(pages.opinie.blocks[0]);
   window.NP_SCHEMA = {
     nav: [
       { g: 'Przegląd', items: [['pulpit', 'Pulpit']] },
@@ -129,7 +138,7 @@
       { g: 'Portfolio', items: [['portfolio', 'Strona przeglądowa'], ['pf-dzieci-rodzina', 'Dzieci / Rodzina'], ['pf-kobieta', 'Kobieta'], ['pf-pary', 'Pary'], ['pf-ciaza', 'Ciąża'], ['pf-lifestyle', 'Lifestyle']] },
       { g: 'Oferta', items: [['cennik', 'Cennik i vouchery'], ['regulamin', 'Regulamin'], ['faq', 'FAQ']] },
       { g: 'Pozostałe strony', items: [['kontakt', 'Kontakt i formularz'], ['blog', 'Blog'], ['o-mnie', 'O mnie']] },
-      { g: 'Ustawienia', items: [['wyglad', 'Logo i wygląd'], ['dane', 'Dane firmy i RODO'], ['sekcje', 'Menu strony'], ['seo', 'SEO (tytuły i opisy)'], ['piksel', 'Piksel Facebooka i integracje'], ['jezyki', 'Wersje językowe'], ['haslo', 'Zmiana hasła'], ['kopia', 'Kopia zapasowa']] }
+      { g: 'Ustawienia', items: [['wyglad', 'Logo i wygląd'], ['napisy', 'Napisy i przyciski'], ['dane', 'Dane firmy i RODO'], ['sekcje', 'Menu strony'], ['seo', 'SEO (tytuły i opisy)'], ['piksel', 'Piksel Facebooka i integracje'], ['jezyki', 'Wersje językowe'], ['haslo', 'Zmiana hasła'], ['kopia', 'Kopia zapasowa']] }
     ],
     pages: pages,
     slug: slug, today: today, plus: plus

@@ -71,6 +71,11 @@
       { k: 'o-mnie', e: 'O mnie', on: true }
     ],
 
+    teksty: {
+      cta_termin: 'Zapytaj o termin', cta_cennik: 'Zobacz cennik', cta_portfolio: 'Zobacz portfolio', vouch_btn: 'Zapytaj o voucher',
+      faq_cta: 'Nie znalazłaś odpowiedzi? Zapytaj mnie', blog_czytaj: 'Czytaj dalej', blog_wszystkie: '← Wszystkie wpisy', blog_cta: 'Zapytaj o termin sesji', blog_wiecej: 'Więcej wpisów',
+      f_imie: 'Imię', f_nazwisko: 'Nazwisko', f_email: 'E-mail', f_wiadomosc: 'Wiadomość', f_wyslij: 'Wyślij', mbar_dzwon: 'Zadzwoń', mbar_napisz: 'Napisz', menu_label: 'Menu'
+    },
     stopka: { haslo: 'Każda chwila ma swoje piękno.', autor: 'Strona: Strony AI Wrocław', autorUrl: 'https://stronyaiwroclaw.pl' },
 
     /* ---------- Pakiety (Cennik): jedna linia tekstu = jeden wiersz karty; **pogrubienie**; pusta linia = odstęp ---------- */

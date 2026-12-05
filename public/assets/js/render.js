@@ -155,7 +155,7 @@
     if (!src) return '';
     var small = /^\/assets\/img\/.+\.webp$/.test(src) && !/-800\.webp$/.test(src) ? src.replace('.webp', '-800.webp') : '';
     var srcset = small ? ' srcset="' + esc(small) + ' ' + (o.sw || 800) + 'w, ' + esc(src) + ' ' + (o.fw || 1400) + 'w" sizes="' + (o.sizes || '100vw') + '"' : '';
-    return '<img' + (o.cls ? ' class="' + o.cls + '"' : '') + ' src="' + esc(o.thumb && small ? small : src) + '"' + (o.thumb ? '' : srcset) + (o.w ? ' width="' + o.w + '" height="' + o.h + '"' : '') + ' alt="' + esc(alt || '') + '"' +
+    return '<img' + (o.cls ? ' class="' + o.cls + '"' : '') + (o.df ? ' data-f="' + esc(o.df) + '"' : '') + ' src="' + esc(o.thumb && small ? small : src) + '"' + (o.thumb ? '' : srcset) + (o.w ? ' width="' + o.w + '" height="' + o.h + '"' : '') + ' alt="' + esc(alt || '') + '"' +
       (o.first ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"' + (o.low ? ' fetchpriority="low"' : '')) + '>';
   }
   function icon(n) {
@@ -239,7 +239,11 @@
     opt = opt || {};
     var prev = !!opt.preview, now = opt.now, f = d.firma, S = d.strony, P = S[k] || {}, post = opt.post;
     var out = '', pf = PF.indexOf(k) >= 0;
-    function fa(p) { return prev ? ' data-f="' + p + '"' : ''; }
+    function fa(p) { return prev && p ? ' data-f="' + p + '"' : ''; }
+    function fi(p) { return prev ? p : ''; }
+    var TX = d.teksty || {};
+    function tx(key, def) { return TX[key] != null && String(TX[key]).trim() !== '' ? TX[key] : def; }
+    var pp = opt.postPath || '';
     function rv(i) { return ' data-rv style="--d:' + ((i || 0) * 0.08).toFixed(2) + 's"'; }
     function btn(href, text, cls, extra) { return '<a class="np-btn ' + (cls || '') + '" href="' + esc(safeUrl(href) || '#') + '"' + (extra || '') + '>' + plain(text) + '</a>'; }
     function ttl(id, text, path, tag) { return '<' + (tag || 'h1') + ' id="' + id + '-h" class="np-ttl"' + fa(path) + '>' + plain(text) + '</' + (tag || 'h1') + '>'; }
@@ -249,10 +253,10 @@
 
     /* ===== HOME ===== */
     if (k === 'home') {
-      var SL = P.slider, zs = (SL.zdjecia || []).filter(function (z) { return z.img && z.widoczna !== false; });
+      var SL = P.slider, zs = (SL.zdjecia || []).map(function (z, i) { z = Object.assign({}, z); z._i = i; return z; }).filter(function (z) { return z.img && z.widoczna !== false; });
       var slides = zs.map(function (z, i) {
         return '<li class="np-sl' + (i === 0 ? ' on' : '') + '" role="group" aria-roledescription="slajd" aria-label="Zdjęcie ' + (i + 1) + ' z ' + zs.length + '"' + (i ? ' aria-hidden="true"' : '') + '>' +
-          imgTag(z.img, z.alt, { cls: 'np-sl-img', first: i === 0, low: i > 0, fw: 1920, sw: 960, sizes: '(min-width:981px) calc(100vw - 16rem), 100vw' }) + '</li>';
+          imgTag(z.img, z.alt, { cls: 'np-sl-img', df: fi('strony.home.slider.zdjecia.' + z._i + '.img'), first: i === 0, low: i > 0, fw: 1920, sw: 960, sizes: '(min-width:981px) calc(100vw - 16rem), 100vw' }) + '</li>';
       }).join('');
       var ctl = zs.length > 1 ? '<div class="np-sl-ctl"><button type="button" class="np-sl-b" data-sl-prev aria-label="Poprzednie zdjęcie">' + arrow('l') + '</button>' +
         '<ol class="np-sl-dots">' + zs.map(function (z, i) { return '<li><button type="button" data-sl-go="' + i + '" aria-label="Zdjęcie ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : '') + '><span></span></button></li>'; }).join('') + '</ol>' +
@@ -263,16 +267,16 @@
         '<div class="np-sl-cap"><h1 id="start-h"' + fa('strony.home.slider.h1') + '>' + plain(SL.h1) + '</h1><p' + fa('strony.home.slider.podpis') + '>' + plain(SL.podpis) + '</p></div>' + ctl + '</section>';
 
       var D = P.dlaczego, cols = (D.elementy || []).map(function (e, i) {
-        return '<article class="np-col4"' + rv(i + 1) + '><h3>' + plain(e.tytul) + '</h3><p>' + plain(e.tekst) + '</p></article>';
+        return '<article class="np-col4"' + rv(i + 1) + '><h3' + fa('strony.home.dlaczego.elementy.' + i + '.tytul') + '>' + plain(e.tytul) + '</h3><p' + fa('strony.home.dlaczego.elementy.' + i + '.tekst') + '>' + plain(e.tekst) + '</p></article>';
       }).join('');
       out += '<section id="dlaczego-warto" class="np-blk" aria-labelledby="dlaczego-warto-h">' + ttl('dlaczego-warto', D.h2, 'strony.home.dlaczego.h2', 'h2') + '<div class="np-cols4">' + cols + '</div></section>';
 
-      var op = opinieWidoczne(d);
+      var op = ((P.opinie || {}).lista || []).map(function (o, i) { return Object.assign({ _i: i }, o); }).filter(function (o) { return o.widoczna !== false && o.tresc; });
       if (op.length) {
         out += '<section id="opinie" class="np-band np-opinie" aria-labelledby="opinie-h"><div class="np-band-in"><div class="np-ops-top"><h2 id="opinie-h" class="np-kick"' + fa('strony.home.opinie.h2') + '>' + plain(P.opinie.h2 || 'Opinie') + '</h2>' +
           (op.length > 1 ? '<div class="np-ops-ar"><button type="button" data-ops-prev aria-label="Poprzednie opinie">' + arrow('l') + '</button><button type="button" data-ops-next aria-label="Następne opinie">' + arrow('r') + '</button></div>' : '') + '</div>' +
           '<ul class="np-ops" data-ops tabindex="0" aria-label="Opinie klientów">' + op.map(function (o) {
-            return '<li class="np-op"><blockquote><p>„' + plain(o.tresc) + '”</p></blockquote><p class="np-who">' + plain(o.autor) + (o.usluga ? '<span> · ' + plain(o.usluga) + '</span>' : '') + '</p></li>';
+            return '<li class="np-op"><blockquote><p' + fa('strony.home.opinie.lista.' + o._i + '.tresc') + '>„' + plain(o.tresc) + '”</p></blockquote><p class="np-who"' + fa('strony.home.opinie.lista.' + o._i + '.autor') + '>' + plain(o.autor) + (o.usluga ? '<span> · ' + plain(o.usluga) + '</span>' : '') + '</p></li>';
           }).join('') + '</ul>' +
           (safeUrl(P.opinie.linkGoogle) ? '<p class="np-note"><a href="' + esc(safeUrl(P.opinie.linkGoogle)) + '" rel="noopener" target="_blank">Zobacz opinie w Google</a></p>' : '') + '</div></section>';
       }
@@ -282,7 +286,7 @@
     else if (k === 'portfolio') {
       var T0 = P.tlo, tiles = PF.map(function (key) {
         var c = S[key], z0 = (c.zdjecia || []).filter(function (z) { return z.img && z.widoczna !== false; })[0];
-        return '<li><a class="np-tile" href="' + pageByKey(key).url + '">' + (z0 ? imgTag(z0.img, z0.alt, { cls: 'np-tile-img', thumb: 1, sizes: '(max-width:700px) 50vw, 20vw' }) : '') + '<span class="np-tile-t">' + plain(c.menu) + '</span></a></li>';
+        return '<li><a class="np-tile" href="' + pageByKey(key).url + '">' + (z0 ? imgTag(z0.img, z0.alt, { cls: 'np-tile-img', thumb: 1, sizes: '(max-width:700px) 50vw, 20vw' }) : '') + '<span class="np-tile-t"' + fa('strony.' + key + '.menu') + '>' + plain(c.menu) + '</span></a></li>';
       }).join('');
       out += '<section id="start" class="np-pg" aria-labelledby="start-h">' + ttl('start', T0.h1, 'strony.portfolio.tlo.h1') + (T0.wstep ? '<p class="np-lead"' + fa('strony.portfolio.tlo.wstep') + '>' + plain(T0.wstep) + '</p>' : '') +
         '<ul class="np-tiles">' + tiles + '</ul></section>';
@@ -290,13 +294,13 @@
 
     /* ===== PORTFOLIO — kategoria: galeria + tekst SEO ===== */
     else if (pf) {
-      var zd = (P.zdjecia || []).filter(function (z) { return z.img && z.widoczna !== false; });
+      var zd = (P.zdjecia || []).map(function (z, i) { return Object.assign({ _i: i }, z); }).filter(function (z) { return z.img && z.widoczna !== false; });
       out += '<section id="start" class="np-pg np-gal" aria-labelledby="start-h">' + ttl('start', P.h1, 'strony.' + k + '.h1') +
         '<ul class="np-grid" data-grid>' + zd.map(function (z, i) {
-          return '<li><a class="np-g" href="' + esc(safeUrl(z.img)) + '" data-lb data-n="' + (i + 1) + '">' + imgTag(z.img, z.alt, { cls: 'np-g-img', thumb: 1, sizes: '(max-width:620px) 50vw, (max-width:980px) 33vw, 18vw', first: i < 5 }) + '</a></li>';
+          return '<li><a class="np-g" href="' + esc(safeUrl(z.img)) + '" data-lb data-n="' + (i + 1) + '"' + fa('strony.' + k + '.zdjecia.' + z._i + '.img') + '>' + imgTag(z.img, z.alt, { cls: 'np-g-img', thumb: 1, sizes: '(max-width:620px) 50vw, (max-width:980px) 33vw, 18vw', first: i < 5 }) + '</a></li>';
         }).join('') + '</ul></section>';
       out += '<section id="tekst" class="np-seo" aria-label="Więcej o sesjach"><div class="np-prose"' + fa('strony.' + k + '.tekst') + '>' + fmt(P.tekst) + '</div>' +
-        '<div class="np-actions np-c">' + btn('/kontakt/#formularz', 'Zapytaj o termin') + btn('/cennik/', 'Zobacz cennik', 'np-btn-line') + '</div></section>';
+        '<div class="np-actions np-c">' + btn('/kontakt/#formularz', tx('cta_termin', 'Zapytaj o termin')) + btn('/cennik/', tx('cta_cennik', 'Zobacz cennik'), 'np-btn-line') + '</div></section>';
     }
 
     /* ===== CENNIK ===== */
@@ -305,37 +309,37 @@
       out += '<section id="start" class="np-pg" aria-labelledby="start-h">' + ttl('start', T1.h1, 'strony.cennik.tlo.h1') + '<div class="np-intro np-prose"' + fa('strony.cennik.tlo.tekst') + '>' + fmt(T1.tekst) + '</div></section>';
       var pk = (d.pakiety || []).filter(function (p) { return p.widoczna !== false; }).map(function (p, i) {
         var idx = (d.pakiety || []).indexOf(p), det = p.szczegoly || [p.zdjecia, p.czas ? 'czas trwania sesji: ' + p.czas : '', p.opis].filter(Boolean).join('\n');
-        return '<article class="np-pk"' + rv(i + 1) + '>' + (p.img ? '<div class="np-pk-img">' + imgTag(p.img, p.alt, { sizes: '(max-width:760px) 100vw, 30vw' }) + '</div>' : '') +
+        return '<article class="np-pk"' + rv(i + 1) + '>' + (p.img && p.imgOn !== false ? '<div class="np-pk-img">' + imgTag(p.img, p.alt, { df: fi('pakiety.' + idx + '.img'), sizes: '(max-width:760px) 100vw, 30vw' }) + '</div>' : '') +
           '<h3' + fa('pakiety.' + idx + '.nazwa') + '>' + plain(p.nazwa) + '</h3><div class="np-pk-d"' + fa('pakiety.' + idx + '.szczegoly') + '>' + lines(det) + '</div>' +
-          '<p class="np-pk-p"><span>' + plain(p.cena) + '</span></p>' + btn('/kontakt/?temat=' + encodeURIComponent(p.nazwa) + '#formularz', P.pakiety.btn || 'Zapytaj o termin', 'np-btn-line') + '</article>';
+          '<p class="np-pk-p"><span>' + plain(p.cena) + '</span></p>' + btn('/kontakt/?temat=' + encodeURIComponent(p.nazwa) + '#formularz', P.pakiety.btn || tx('cta_termin', 'Zapytaj o termin'), 'np-btn-line') + '</article>';
       }).join('');
       out += '<section id="pakiety" class="np-blk" aria-labelledby="pakiety-h">' + ttl('pakiety', P.pakiety.h2, 'strony.cennik.pakiety.h2', 'h2') + '<div class="np-pks">' + pk + '</div>' +
         (P.uwaga ? '<p class="np-note np-c"' + fa('strony.cennik.uwaga') + '>' + plain(P.uwaga) + '</p>' : '') + '</section>';
       var V = P.vouchery;
       out += '<section id="vouchery" class="np-band" aria-labelledby="vouchery-h"><div class="np-band-in np-vch"><div class="np-vch-t">' + ttl('vouchery', V.h2, 'strony.cennik.vouchery.h2', 'h2') +
         '<div class="np-prose"' + fa('strony.cennik.vouchery.tekst') + '>' + fmt(V.tekst) + '</div><div class="np-actions">' + btn('/kontakt/?temat=' + encodeURIComponent('Voucher na sesję') + '#formularz', V.btn || 'Zapytaj o voucher') + '</div></div>' +
-        (V.img ? '<div class="np-vch-i">' + imgTag(V.img, V.alt, { sizes: '(max-width:760px) 100vw, 40vw' }) + '</div>' : '') + '</div>' +
+        (V.img && V.imgOn !== false ? '<div class="np-vch-i">' + imgTag(V.img, V.alt, { df: fi('strony.cennik.vouchery.img'), sizes: '(max-width:760px) 100vw, 40vw' }) + '</div>' : '') + '</div>' +
         ((V.przyklady || []).filter(function (x) { return x.widoczna !== false && x.nazwa; }).length ? '<ul class="np-vcs">' + (V.przyklady || []).map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return o.x.widoczna !== false && o.x.nazwa; }).map(function (o) {
           return '<li class="np-vc"' + rv(o.i + 1) + '><p class="np-vc-k">Voucher podarunkowy</p><h3' + fa('strony.cennik.vouchery.przyklady.' + o.i + '.nazwa') + '>' + plain(o.x.nazwa) + '</h3><p' + fa('strony.cennik.vouchery.przyklady.' + o.i + '.opis') + '>' + plain(o.x.opis) + '</p>' + (o.x.cena ? '<p class="np-vc-p"><span>' + plain(o.x.cena) + '</span></p>' : '') +
-            '<a class="np-btn np-btn-line" href="/kontakt/?temat=' + encodeURIComponent(o.x.nazwa) + '#formularz">Zapytaj o voucher</a></li>'; }).join('') + '</ul>' : '') + '</div></section>';
+            '<a class="np-btn np-btn-line" href="/kontakt/?temat=' + encodeURIComponent(o.x.nazwa) + '#formularz">' + plain(tx('vouch_btn', 'Zapytaj o voucher')) + '</a></li>'; }).join('') + '</ul>' : '') + '</div></section>';
     }
 
     /* ===== REGULAMIN + FAQ ===== */
     else if (k === 'regulamin') {
       out += '<section id="start" class="np-pg" aria-labelledby="start-h">' + ttl('start', P.tlo.h1, 'strony.regulamin.tlo.h1') +
         '<div class="np-prose np-legal"' + fa('strony.regulamin.tekst') + '>' + fmt(P.tekst) + '</div>' + (P.aktualizacja ? '<p class="np-note">Ostatnia aktualizacja: ' + plain(P.aktualizacja) + '</p>' : '') + '</section>';
-      var qs = ((P.faq || {}).pytania || []).filter(function (x) { return x.widoczna !== false && x.q; });
+      var qs = ((P.faq || {}).pytania || []).map(function (x, i) { return Object.assign({ _i: i }, x); }).filter(function (x) { return x.widoczna !== false && x.q; });
       out += '<section id="faq" class="np-blk" aria-labelledby="faq-h">' + ttl('faq', (P.faq || {}).h2 || 'FAQ', 'strony.regulamin.faq.h2', 'h2') + '<div class="np-faqs">' + qs.map(function (x, i) {
-        return '<details class="np-faq"' + rv(Math.min(i, 5)) + '><summary>' + plain(x.q) + '</summary><div class="np-prose">' + fmt(x.a) + '</div></details>';
-      }).join('') + '</div><div class="np-actions np-c">' + btn('/kontakt/#formularz', 'Nie znalazłaś odpowiedzi? Zapytaj mnie', 'np-btn-line') + '</div></section>';
+        return '<details class="np-faq"' + rv(Math.min(i, 5)) + '><summary' + fa('strony.regulamin.faq.pytania.' + x._i + '.q') + '>' + plain(x.q) + '</summary><div class="np-prose">' + fmt(x.a) + '</div></details>';
+      }).join('') + '</div><div class="np-actions np-c">' + btn('/kontakt/#formularz', tx('faq_cta', 'Nie znalazłaś odpowiedzi? Zapytaj mnie'), 'np-btn-line') + '</div></section>';
     }
 
     /* ===== KONTAKT ===== */
     else if (k === 'kontakt') {
       var T2 = P.tlo, mapq = encodeURIComponent(f.mapaZapytanie || f.miasto);
       var ct = [
-        '<li><a href="tel:' + esc(f.tel) + '">' + plain(f.telTxt) + '</a></li>',
-        '<li><a href="mailto:' + esc(f.email) + '">' + plain(f.email) + '</a></li>',
+        '<li' + fa('firma.telTxt') + '><a href="tel:' + esc(f.tel) + '">' + plain(f.telTxt) + '</a></li>',
+        '<li' + fa('firma.email') + '><a href="mailto:' + esc(f.email) + '">' + plain(f.email) + '</a></li>',
         safeUrl(f.ig) ? '<li><a href="' + esc(safeUrl(f.ig)) + '" rel="noopener" target="_blank">Instagram ' + plain(f.igNazwa) + '</a></li>' : '',
         safeUrl(f.fb) ? '<li><a href="' + esc(safeUrl(f.fb)) + '" rel="noopener" target="_blank">Facebook</a></li>' : '',
         safeUrl(f.gbp) ? '<li><a href="' + esc(safeUrl(f.gbp)) + '" rel="noopener" target="_blank">Profil Firmy w Google</a></li>' : ''
@@ -346,12 +350,12 @@
       out += '<section id="formularz" class="np-band np-formband" aria-labelledby="formularz-h"><div class="np-band-in"><h2 id="formularz-h" class="np-sr">Formularz kontaktowy</h2>' +
         '<form class="np-form" id="np-form" action="/api/formularz" method="post" novalidate><p class="np-sr" id="np-req">Pola oznaczone gwiazdką są wymagane.</p>' +
         '<p class="np-hp" aria-hidden="true"><label>Nie wypełniaj tego pola<input type="text" name="www" tabindex="-1" autocomplete="off"></label></p>' +
-        '<div class="np-fld"><label for="f-imie">Imię <span aria-hidden="true">*</span></label><input id="f-imie" name="imie" type="text" autocomplete="given-name" required aria-required="true" maxlength="80"><span class="np-err" data-err="imie"></span></div>' +
-        '<div class="np-fld"><label for="f-nazwisko">Nazwisko <span aria-hidden="true">*</span></label><input id="f-nazwisko" name="nazwisko" type="text" autocomplete="family-name" required aria-required="true" maxlength="80"><span class="np-err" data-err="nazwisko"></span></div>' +
-        '<div class="np-fld np-fld-w"><label for="f-email">E-mail <span aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required aria-required="true" maxlength="120" inputmode="email"><span class="np-err" data-err="email"></span></div>' +
-        '<div class="np-fld np-fld-w"><label for="f-wiad">Wiadomość <span aria-hidden="true">*</span></label><textarea id="f-wiad" name="wiadomosc" rows="5" required aria-required="true" maxlength="2000"></textarea><span class="np-err" data-err="wiadomosc"></span></div>' +
+        '<div class="np-fld"><label for="f-imie">' + plain(tx('f_imie', 'Imię')) + ' <span aria-hidden="true">*</span></label><input id="f-imie" name="imie" type="text" autocomplete="given-name" required aria-required="true" maxlength="80"><span class="np-err" data-err="imie"></span></div>' +
+        '<div class="np-fld"><label for="f-nazwisko">' + plain(tx('f_nazwisko', 'Nazwisko')) + ' <span aria-hidden="true">*</span></label><input id="f-nazwisko" name="nazwisko" type="text" autocomplete="family-name" required aria-required="true" maxlength="80"><span class="np-err" data-err="nazwisko"></span></div>' +
+        '<div class="np-fld np-fld-w"><label for="f-email">' + plain(tx('f_email', 'E-mail')) + ' <span aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required aria-required="true" maxlength="120" inputmode="email"><span class="np-err" data-err="email"></span></div>' +
+        '<div class="np-fld np-fld-w"><label for="f-wiad">' + plain(tx('f_wiadomosc', 'Wiadomość')) + ' <span aria-hidden="true">*</span></label><textarea id="f-wiad" name="wiadomosc" rows="5" required aria-required="true" maxlength="2000"></textarea><span class="np-err" data-err="wiadomosc"></span></div>' +
         '<div class="np-fld np-fld-w" data-turnstile></div>' +
-        '<div class="np-fld np-fld-w np-fsub"><button class="np-btn" type="submit">Wyślij</button><p class="np-fst" role="status" aria-live="polite"></p></div></form>' +
+        '<div class="np-fld np-fld-w np-fsub"><button class="np-btn" type="submit">' + plain(tx('f_wyslij', 'Wyślij')) + '</button><p class="np-fst" role="status" aria-live="polite"></p></div></form>' +
         '<p class="np-rodo"' + fa('rodo.klauzula') + '>' + kl + ' <a href="/polityka-prywatnosci/">Polityka prywatności</a>.</p>' +
         '<div class="np-map" data-map="https://www.google.com/maps?q=' + mapq + '&amp;output=embed"><a class="np-btn np-btn-line" href="https://www.google.com/maps/search/?api=1&amp;query=' + mapq + '" rel="noopener" target="_blank">Otwórz ' + esc(f.miasto) + ' w Mapach Google</a> <button type="button" class="np-btn np-btn-line" data-showmap>Pokaż mapę</button></div></div></section>';
     }
@@ -361,24 +365,24 @@
       var wp = aktywneWpisy(d, now);
       out += '<section id="start" class="np-pg np-pg-wide" aria-labelledby="start-h">' + ttl('start', P.tlo.h1, 'strony.blog.tlo.h1') + (P.tlo.wstep ? '<p class="np-lead"' + fa('strony.blog.tlo.wstep') + '>' + plain(P.tlo.wstep) + '</p>' : '') +
         (wp.length ? '<div class="np-posts">' + wp.map(function (w, i) {
-          var u = '/blog/' + postSlug(w) + '/';
-          return '<article class="np-post"' + rv(i % 3 + 1) + '>' + (w.img ? '<a class="np-post-img" href="' + u + '" tabindex="-1" aria-hidden="true">' + imgTag(w.img, '', { sizes: '(max-width:760px) 100vw, 30vw' }) + '</a>' : '') +
-            '<p class="np-date">' + esc(fmtDate(w.data || w.od)) + '</p><h2 class="np-post-t"><a href="' + u + '">' + plain(w.tytul) + '</a></h2><p>' + plain(w.skrot || skrot(w.tresc)) + '</p><a class="np-link" href="' + u + '" aria-label="Czytaj dalej: ' + esc(w.tytul) + '">Czytaj dalej</a></article>';
+          var u = '/blog/' + postSlug(w) + '/', wi = (P.wpisy || []).indexOf(w);
+          return '<article class="np-post"' + rv(i % 3 + 1) + fa('strony.blog.wpisy.' + wi + '.tytul') + '>' + (w.img ? '<a class="np-post-img" href="' + u + '" tabindex="-1" aria-hidden="true">' + imgTag(w.img, '', { sizes: '(max-width:760px) 100vw, 30vw' }) + '</a>' : '') +
+            '<p class="np-date">' + esc(fmtDate(w.data || w.od)) + '</p><h2 class="np-post-t"><a href="' + u + '">' + plain(w.tytul) + '</a></h2><p>' + plain(w.skrot || skrot(w.tresc)) + '</p><a class="np-link" href="' + u + '" aria-label="Czytaj dalej: ' + esc(w.tytul) + '">' + plain(tx('blog_czytaj', 'Czytaj dalej')) + '</a></article>';
         }).join('') + '</div>' : '<p class="np-lead">Wkrótce pojawią się tu pierwsze wpisy.</p>') + '</section>';
     }
 
     /* ===== BLOG: wpis ===== */
     else if (k === 'blog-post' && post) {
-      out += '<article id="start" class="np-pg np-article" aria-labelledby="start-h"><p class="np-crumb"><a href="/blog/">← Wszystkie wpisy</a></p><p class="np-date">' + esc(fmtDate(post.data || post.od)) + '</p>' +
-        ttl('start', post.tytul, '') + (post.img ? '<div class="np-art-img">' + imgTag(post.img, post.alt, { first: true, sizes: '(min-width:981px) 52rem, 100vw' }) + '</div>' : '') +
-        '<div class="np-prose">' + fmt(post.tresc) + '</div><div class="np-actions"><a class="np-btn" href="/kontakt/#formularz">Zapytaj o termin sesji</a><a class="np-btn np-btn-line" href="/blog/">Więcej wpisów</a></div></article>';
+      out += '<article id="start" class="np-pg np-article" aria-labelledby="start-h"><p class="np-crumb"><a href="/blog/">' + plain(tx('blog_wszystkie', '← Wszystkie wpisy')) + '</a></p><p class="np-date">' + esc(fmtDate(post.data || post.od)) + '</p>' +
+        ttl('start', post.tytul, pp ? pp + 'tytul' : '') + (post.img && post.imgOn !== false ? '<div class="np-art-img">' + imgTag(post.img, post.alt, { df: pp ? fi(pp + 'img') : '', first: true, sizes: '(min-width:981px) 52rem, 100vw' }) + '</div>' : '') +
+        '<div class="np-prose"' + (pp ? fa(pp + 'tresc') : '') + '>' + fmt(post.tresc) + '</div><div class="np-actions"><a class="np-btn" href="/kontakt/#formularz">' + plain(tx('blog_cta', 'Zapytaj o termin sesji')) + '</a><a class="np-btn np-btn-line" href="/blog/">' + plain(tx('blog_wiecej', 'Więcej wpisów')) + '</a></div></article>';
     }
 
     /* ===== O MNIE ===== */
     else if (k === 'o-mnie') {
-      out += '<section id="start" class="np-pg np-pg-wide np-about" aria-labelledby="start-h"><div class="np-about-i">' + (P.img ? '<div class="np-about-img">' + imgTag(P.img, P.alt, { first: true, sizes: '(max-width:900px) 90vw, 32vw' }) + '</div>' : '') +
+      out += '<section id="start" class="np-pg np-pg-wide np-about" aria-labelledby="start-h"><div class="np-about-i">' + (P.img && P.imgOn !== false ? '<div class="np-about-img">' + imgTag(P.img, P.alt, { df: fi('strony.o-mnie.img'), first: true, sizes: '(max-width:900px) 90vw, 32vw' }) + '</div>' : '') +
         '<div class="np-about-t">' + ttl('start', P.h1, 'strony.o-mnie.h1') + (P.cytat ? '<p class="np-quote"' + fa('strony.o-mnie.cytat') + '>„' + plain(P.cytat) + '”</p>' : '') + '<div class="np-prose"' + fa('strony.o-mnie.tekst') + '>' + fmt(P.tekst) + '</div>' +
-        '<div class="np-actions">' + btn('/kontakt/#formularz', 'Zapytaj o termin') + btn('/portfolio/', 'Zobacz portfolio', 'np-btn-line') + '</div></div></div></section>';
+        '<div class="np-actions">' + btn('/kontakt/#formularz', tx('cta_termin', 'Zapytaj o termin')) + btn('/portfolio/', tx('cta_portfolio', 'Zobacz portfolio'), 'np-btn-line') + '</div></div></div></section>';
     }
 
     /* ===== POLITYKA ===== */
@@ -400,7 +404,7 @@
       return '<li><a href="' + p.url + '"' + c + '>' + plain(m.e) + '</a></li>';
     }).join('');
     var side = '<aside class="np-side" id="np-side"><div class="np-side-in"><a class="np-logo" href="/" aria-label="' + esc(f.nazwa) + ' — strona główna"><img class="np-logo-img" src="' + esc(safeUrl(f.logoCiemne)) + '" width="233" height="89" alt="' + esc(f.nazwa) + '" decoding="async"></a>' +
-      '<button type="button" class="np-burger" aria-expanded="false" aria-controls="np-menu"><span class="np-burger-t">Menu</span><span class="np-burger-i" aria-hidden="true"></span></button>' +
+      '<button type="button" class="np-burger" aria-expanded="false" aria-controls="np-menu"><span class="np-burger-t">' + plain(tx('menu_label', 'Menu')) + '</span><span class="np-burger-i" aria-hidden="true"></span></button>' +
       '<div id="np-menu" class="np-menu"><nav aria-label="Menu główne"><ul class="np-nav">' + nav + '</ul></nav>' +
       '<div class="np-side-ft"><p class="np-soc"><a href="' + esc(safeUrl(f.ig)) + '" rel="noopener" target="_blank" aria-label="Instagram — ' + esc(f.igNazwa) + '">' + icon('ig') + '</a><a href="' + esc(safeUrl(f.fb)) + '" rel="noopener" target="_blank" aria-label="Facebook — ' + esc(f.nazwa) + '">' + icon('fb') + '</a>' +
       '<button type="button" class="np-lock" data-panel aria-label="Panel administratora — zaloguj się">' + icon('lock') + '</button></p>' +
@@ -409,7 +413,7 @@
     var foot = '<footer class="np-ftr"><p>© ' + new Date().getFullYear() + ' ' + esc(f.nazwa) + '. ' + plain(f.specjalizacja) + ' · ' + plain(f.miasto) + '. Obszar działania: ' + plain(f.obszar) + '.</p>' +
       '<p class="np-ftr-l"><a href="/polityka-prywatnosci/">Polityka prywatności</a> · <a href="/regulamin/">Regulamin</a>' + (fbOn ? ' · <button type="button" class="np-link" data-cookies>Ustawienia cookies</button>' : '') +
       ' · <button type="button" class="np-link" data-panel>Panel administratora</button> · <a href="' + esc(d.stopka.autorUrl) + '" rel="noopener">' + esc(d.stopka.autor) + '</a></p></footer>';
-    var mbar = '<div class="np-mbar"><a class="np-btn" href="tel:' + esc(f.tel) + '">Zadzwoń</a><a class="np-btn np-btn-line" href="/kontakt/#formularz">Napisz</a></div>';
+    var mbar = '<div class="np-mbar"><a class="np-btn" href="tel:' + esc(f.tel) + '">' + plain(tx('mbar_dzwon', 'Zadzwoń')) + '</a><a class="np-btn np-btn-line" href="/kontakt/#formularz">' + plain(tx('mbar_napisz', 'Napisz')) + '</a></div>';
     var fbev = k === 'cennik' ? 'ViewContent:Cennik' : pf ? 'ViewContent:Portfolio' : '';
     return side + '<div class="np-col"><main id="tresc"' + (fbev ? ' data-fb="' + fbev + '"' : '') + '>' + out + '</main>' + foot + '</div>' + mbar;
   }

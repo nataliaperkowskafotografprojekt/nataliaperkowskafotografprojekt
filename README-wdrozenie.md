@@ -28,7 +28,7 @@ Test lokalny: `node narzedzia/dev-serwer.mjs` (atrapa KV w pamięci, hasło test
 
 ## 3. Co gdzie edytować (panel ↔ strona)
 
-Panel: `/#panel` lub kłódka w menu po lewej (na dole). Każdy blok ma podgląd na żywo i przycisk „Pokaż na stronie”.
+Panel: `/#panel` lub kłódka w menu po lewej (na dole). Układ: **po lewej podgląd całej podstrony na żywo** (przełącznik Komputer / Telefon), **po prawej formularz edycji**. Zmiana pola od razu widać w podglądzie; kliknięcie dowolnego tekstu lub zdjęcia w podglądzie otwiera właśnie to pole (albo okno elementu listy: zdjęcie w galerii, opinia, pytanie FAQ, wpis na blogu). Elementy list (zdjęcia slidera i galerii, opinie, pakiety, vouchery, FAQ, wpisy) otwierają się w panelu bocznym przy podglądzie. Każde zdjęcie ma przełącznik widoczności („Pokazuj to zdjęcie na stronie”), a wszystkie napisy na przyciskach i w formularzu są w *Napisy i przyciski*. Na telefonie podgląd jest nad formularzem.
 
 | Panel | Strona / sekcja |
 |---|---|
