@@ -7,11 +7,6 @@
   var m = document.querySelector('meta[name="np:anim"]');
   off = !!(m && m.content === '0');
   if (!reduce && !off) de.classList.add('np-anim');
-  // Typ przejścia: obrót karty 3D na komputerze, zwykłe przenikanie na telefonie.
-  addEventListener('pagereveal', function (e) {
-    if (!e.viewTransition) return;
-    try { e.viewTransition.types.add(matchMedia('(max-width:760px)').matches ? 'np-fade' : 'np-flip'); } catch (x) {}
-  });
   // Link do tej samej strony nie uruchamia przejścia.
   addEventListener('pageswap', function (e) {
     try {

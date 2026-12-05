@@ -272,5 +272,7 @@
   }
   // ponowne podpięcie po odświeżeniu treści z panelu (podgląd na żywo)
   W.NP_SITE = { refresh: function () { observe(); slider(); form(); }, observe: observe, track: track, markLock: markLock };
-  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init();
+  function boot() { if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init(); }
+  // strona wczytana „na zapas” (prerender) uruchamia się dopiero po wejściu na nią — Piksel i zgody nie ruszają przed czasem
+  if (D.prerendering) D.addEventListener('prerenderingchange', boot, { once: true }); else boot();
 })();
