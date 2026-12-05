@@ -181,19 +181,8 @@ h2.np-ttl{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:.18em}
  .np-tile-img,.np-g-img{transition:transform .6s ease}.np-tile:hover .np-tile-img,.np-g:hover .np-g-img{transform:scale(1.05)}
 }
 
-/* ===== przejście między podstronami: lekka „migawka” (tylko opacity — bez filtrów i clip-path, które zacinały stronę) ===== */
-.np-side{view-transition-name:np-side}
-@media(prefers-reduced-motion:no-preference){
- @view-transition{navigation:auto}
- ::view-transition-group(root){background:#fff;animation-duration:.4s}
- ::view-transition-old(root){animation:np-out .16s ease-in both}
- ::view-transition-new(root){animation:np-in .26s ease-out .1s both}
- ::view-transition-group(np-side){animation:none}
- ::view-transition-old(np-side){display:none}
- ::view-transition-new(np-side){animation:none}
-}
-@keyframes np-out{to{opacity:0}}
-@keyframes np-in{from{opacity:0}}
+/* przejście między podstronami robi site.js (router): opacity + transform na .np-col, menu boczne stoi w miejscu */
+.np-col{backface-visibility:hidden}
 
 /* ===== responsywność ===== */
 @media(max-width:1180px){.np-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.np-op{flex-basis:calc((100% - 2rem)/2)}.np-cols4{grid-template-columns:repeat(2,minmax(0,1fr))}}
