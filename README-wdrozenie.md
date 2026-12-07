@@ -42,6 +42,7 @@ Panel: `/#panel` lub kłódka w menu po lewej (na dole). Układ: **po lewej podg
 | Kontakt i formularz | `/kontakt/` — tekst u góry, formularz (Imię, Nazwisko, E-mail, Wiadomość) na szarym panelu |
 | Blog | `/blog/` + `/blog/<tytul>/` — wpisy z datą publikacji „od”, wstrzymywaniem; własny adres i wpis w sitemap.xml |
 | O mnie | `/o-mnie/` — zdjęcie po lewej, tekst i cytat po prawej |
+| Logo i wygląd | wielkość logo nad menu (100–320 px; menu dopasowuje szerokość), kolory tła: menu po lewej (domyślnie białe), treści po prawej i paneli (galerie, opinie, formularz); przy ciemnym tle tekst i logo zmieniają się na jasne automatycznie |
 | Logo i wygląd, Dane firmy i RODO, Menu strony, SEO, Piksel Facebooka, Wersje językowe, Hasło, Kopia | ustawienia |
 
 Menu po lewej jest widoczne na każdej podstronie (od 701 px szerokości stale rozwinięte; poniżej, na telefonie, przycisk „Menu” w górnym pasku). Kolejność: Home, Portfolio (rozwijane: 5 kategorii), Cennik, Regulamin, Kontakt, Blog, O mnie.
@@ -51,6 +52,8 @@ Menu po lewej jest widoczne na każdej podstronie (od 701 px szerokości stale r
 **Przekierowania ze starych adresów** (`_redirects`): `/oferta/`→`/cennik/`, `/bony/`→`/cennik/#vouchery`, `/faq/`→`/regulamin/#faq`, `/opinie/`→`/#opinie`, `/aktualnosci/`→`/blog/`.
 
 ## 4. Uwagi projektowe (zmiany względem briefu)
+
+- **Ustawienie zdjęć:** przy każdym zdjęciu w panelu (galerie, slider, pakiety, voucher, wpisy, O mnie) jest podgląd z punktem centralnym (klik lub przeciągnięcie) oraz wybór: *Wypełnij kadr* (przycięcie wg punktu) albo *Pokaż całe zdjęcie* (bez przycinania). Świeżo wgrane zdjęcie ma domyślnie „w całości”; zdjęcia już istniejące zostają „wypełnij kadr”. Galerie portfolio zajmują prawie całą szerokość strony (kafelki ok. 170 px, liczba kolumn dopasowuje się do szerokości).
 
 - **Płynność przejść:** strona przechodzi między podstronami bez przeładowania (mały router w `site.js`): menu po lewej stoi w miejscu, treść przenika (tylko `opacity` i lekki ruch), a nowa podstrona jest pobierana już po najechaniu na link i ma wczytane pierwsze zdjęcia, zanim się pojawi. Przyciski „wstecz/dalej”, adresy, tytuły, dane dla Google i Piksel (PageView/ViewContent przy każdej odsłonie) działają jak zwykle. Gdyby coś poszło nie tak, następuje zwykłe przejście na adres. Wyłączone u osób z ustawieniem „ogranicz ruch”.
 - **Piksel Facebooka** dodany na prośbę klientki: ładuje się dopiero po zgodzie (baner z równorzędnymi „Akceptuję”/„Odrzuć”), zdarzenia PageView, ViewContent (oferta, cennik), Contact (tel./e-mail), Lead (formularz, bez danych osobowych); „Ustawienia cookies” w stopce; polityka prywatności opisuje Meta (współadministrowanie, transfer do USA).

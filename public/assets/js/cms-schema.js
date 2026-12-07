@@ -99,6 +99,8 @@
       t: 'Logo i wygląd', d: 'Logo klientki oraz efekty strony.', page: 'home',
       blocks: [
         { t: 'Logo', sec: 'start', note: 'Logo bez przerysowywania. Logo w menu bocznym (jasne tło) to wersja ciemna. Najlepiej plik PNG z przezroczystym tłem, min. 600 px szerokości.', fields: [X('firma.logoCiemne', 'Logo — wersja ciemna (menu boczne, panel)', 'img'), X('firma.logoJasne', 'Logo — wersja jasna (na ciemne tło, rezerwowa)', 'img')] },
+        { t: 'Logo', sec: 'start', fields: [X('wyglad.logoSzer', 'Wielkość logo nad menu', 'range', { min: 100, max: 320, step: 10, unit: 'px' })], note: 'Menu po lewej dopasowuje swoją szerokość do wielkości logo. Na telefonie logo skaluje się proporcjonalnie.' },
+        { t: 'Kolory tła', sec: 'start', fields: [X('wyglad.tloMenu', 'Tło menu po lewej (domyślnie białe)', 'color'), X('wyglad.tloTresc', 'Tło treści strony po prawej', 'color'), X('wyglad.tloPanele', 'Tło paneli: galerie, opinie, formularz', 'color')], note: 'Gdy wybierzesz ciemne tło, kolor tekstu zmienia się automatycznie na jasny. Domyślnie: menu #FFFFFF, treść #F5F4F1, panele #E7E6E3.' },
         { t: 'Efekty', sec: 'start', fields: [X('wyglad.animacje', 'Animacje przy przewijaniu (włącz / wyłącz)', 'check')], note: 'Przejścia między podstronami (efekt migawki) wyłączają się automatycznie u osób z ustawieniem „ogranicz ruch”.' }
       ]
     },

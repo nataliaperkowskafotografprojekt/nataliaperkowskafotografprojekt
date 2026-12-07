@@ -60,7 +60,8 @@
     function body() {
       var o = S.pvOver; try { return NPR.renderBody(getSt(), o ? o.key : pageKey, { preview: true, post: o && o.post, postPath: o && o.postPath }); } catch (e) { return '<p>Błąd podglądu</p>'; }
     }
-    fr.srcdoc = '<!doctype html><html lang="pl" class="js np-prev"><head><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="/assets/css/krytyczny.css"><link rel="stylesheet" href="/assets/css/site.css"><style>' + PREV_CSS + '</style></head><body>' + body() + '</body></html>';
+    function theme() { try { return NPR.themeCss(getSt()); } catch (e) { return ''; } }
+    fr.srcdoc = '<!doctype html><html lang="pl" class="js np-prev"><head><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="/assets/css/krytyczny.css"><link rel="stylesheet" href="/assets/css/site.css"><style>' + PREV_CSS + '</style><style id="np-theme">' + theme() + '</style></head><body>' + body() + '</body></html>';
     function fit() {
       var W = mobile ? 390 : 1280, bw = box.clientWidth || 600, bh = box.clientHeight || 600, sc = mobile ? Math.min(1, bw / W, bh / 760) : bw / W;
       fr.style.width = W + 'px'; fr.style.height = Math.round(bh / sc) + 'px'; fr.style.transform = 'scale(' + sc + ')'; fr.style.left = mobile ? Math.max(0, Math.round((bw - W * sc) / 2)) + 'px' : '0';
@@ -74,7 +75,7 @@
     });
     box.innerHTML = ''; box.appendChild(fr); fit();
     ro = W.ResizeObserver ? new ResizeObserver(fit) : null; ro && ro.observe(box);
-    this.update = function () { if (!ready) return; var d = doc(); if (!d) return; try { var y = d.documentElement.scrollTop; hlEl = null; d.body.innerHTML = body(); d.documentElement.scrollTop = y; } catch (e) {} };
+    this.update = function () { if (!ready) return; var d = doc(); if (!d) return; try { var th = d.getElementById('np-theme'); if (th) th.textContent = theme(); var y = d.documentElement.scrollTop; hlEl = null; d.body.innerHTML = body(); d.documentElement.scrollTop = y; } catch (e) {} };
     this.reload = function () { ready = false; fr.srcdoc = fr.srcdoc.replace(/<body>[\s\S]*<\/body>/, function () { return '<body>' + body() + '</body>'; }); };
     this.setMobile = function (m) { mobile = !!m; fit(); };
     this.goto = function (sec) {
@@ -128,18 +129,29 @@
     if (f.opts === 'kategorie') return [''].concat((S.st.strony.portfolio.kategorie || []).map(function (k) { return k.nazwa; })).map(function (n) { return [n, n || '— brak —']; });
     return (f.opts || []).map(function (o) { return Array.isArray(o) ? o : [o, o]; });
   }
+  /* punkt centralny zdjęcia (object-position) i dopasowanie: wypełnij kadr albo pokaż w całości */
+  function focusHtml(f, obj, v, hp) {
+    var fx = get(obj, f.p + 'Fx'), fy = get(obj, f.p + 'Fy'), ft = get(obj, f.p + 'Fit') || 'cover';
+    fx = fx == null || fx === '' ? 50 : fx; fy = fy == null || fy === '' ? 50 : fy;
+    var a = function (k, val) { return '<input type="hidden" data-p="' + esc(f.p + k) + '" data-hp="' + esc(hp) + '" data-num="1" value="' + val + '">'; };
+    return '<div class="cmsp-focus"' + (v ? '' : ' hidden') + '><span class="cmsp-lab">Ustawienie zdjęcia w kadrze</span>' +
+      '<div class="cmsp-fbox" data-fbox role="group" aria-label="Punkt centralny zdjęcia: kliknij lub przeciągnij"><img src="' + esc(v || '') + '" alt="" draggable="false"><i class="cmsp-fdot" style="left:' + fx + '%;top:' + fy + '%"></i></div>' +
+      a('Fx', fx) + a('Fy', fy) +
+      '<small class="cmsp-hint">Kliknij najważniejsze miejsce na zdjęciu (np. twarz). Przy wypełnianiu kadru zdjęcie zostanie przycięte tak, aby ten punkt został w środku.</small>' +
+      '<label class="cmsp-sub">Dopasowanie do kadru</label><select data-p="' + esc(f.p + 'Fit') + '" data-hp="' + esc(hp) + '"><option value="cover"' + (ft === 'cover' ? ' selected' : '') + '>Wypełnij kadr (przycięcie wg punktu centralnego)</option><option value="contain"' + (ft === 'contain' ? ' selected' : '') + '>Pokaż całe zdjęcie (bez przycinania)</option></select></div>';
+  }
   function fld(f, rootObj, pre) {
     var id = 'cmsp-f' + (++UID), v = get(rootObj, f.p), hp = (pre || '') + f.p, at = ' id="' + id + '" data-p="' + esc(f.p) + '" data-hp="' + esc(hp) + '"';
     var lab = '<label for="' + id + '">' + esc(f.l) + (f.req ? ' <span aria-hidden="true">*</span>' : '') + '</label>', hint = f.hint ? '<small class="cmsp-hint">' + esc(f.hint) + '</small>' : '';
     if (f.t === 'check') return '<div class="cmsp-fld cmsp-chk"><label><input type="checkbox"' + at + ' data-t="check"' + ((f.def ? v !== false : v) ? ' checked' : '') + '> ' + esc(f.l) + '</label>' + hint + '</div>';
     if (f.t === 'area') return '<div class="cmsp-fld">' + lab + '<textarea' + at + ' rows="' + (f.rows || 4) + '"' + (f.max ? ' maxlength="' + f.max + '"' : '') + '>' + esc(v == null ? '' : v) + '</textarea>' + hint + '</div>';
     if (f.t === 'sel') return '<div class="cmsp-fld">' + lab + '<select' + at + (f.num ? ' data-num="1"' : '') + '>' + optList(f).map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v == null ? '' : v) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' + hint + '</div>';
-    if (f.t === 'range') return '<div class="cmsp-fld">' + lab + '<div class="cmsp-rng"><input type="range" min="0" max="80" step="5"' + at + ' data-num="1" value="' + (v || 0) + '"><output>' + (v || 0) + '%</output></div>' + hint + '</div>';
+    if (f.t === 'range') return '<div class="cmsp-fld">' + lab + '<div class="cmsp-rng"><input type="range" min="' + (f.min != null ? f.min : 0) + '" max="' + (f.max != null ? f.max : 80) + '" step="' + (f.step || 5) + '"' + at + ' data-num="1" data-u="' + (f.unit || '%') + '" value="' + (v || f.min || 0) + '"><output>' + (v || f.min || 0) + (f.unit || '%') + '</output></div>' + hint + '</div>';
     if (f.t === 'color') return '<div class="cmsp-fld">' + lab + '<input type="color"' + at + ' value="' + esc(/^#[0-9a-fA-F]{6}$/.test(v) ? v : '#F5F4F1') + '"></div>';
     if (f.t === 'img') {
       return '<div class="cmsp-fld cmsp-img">' + '<span class="cmsp-lab">' + esc(f.l) + (f.req ? ' <span aria-hidden="true">*</span>' : '') + '</span><div class="cmsp-imgrow"><div class="cmsp-thumb">' + (v ? '<img src="' + esc(v) + '" alt="">' : '<span>brak</span>') + '</div>' +
         '<div class="cmsp-imgb"><button type="button" class="cmsp-b2" data-upl>Wgraj z dysku</button> <button type="button" class="cmsp-b2" data-rmimg>Usuń zdjęcie</button><input type="file" accept="image/*" hidden></div></div>' +
-        '<label class="cmsp-sub" for="' + id + '">lub adres URL zdjęcia</label><input type="text"' + at + ' value="' + esc(v || '') + '" placeholder="/assets/img/… lub https://…">' + hint + '</div>';
+        '<label class="cmsp-sub" for="' + id + '">lub adres URL zdjęcia</label><input type="text"' + at + ' value="' + esc(v || '') + '" placeholder="/assets/img/… lub https://…">' + focusHtml(f, rootObj, v, hp) + hint + '</div>';
     }
     if (f.t === 'bg') {
       var bg = v || {}, p = f.p + '.', t = bg.typ || 'zdjecie';
@@ -159,8 +171,9 @@
     return el.value;
   }
   function afterEdit(el, scopeRoot) {
-    if (el.type === 'range') { var o = el.parentNode.querySelector('output'); if (o) o.textContent = el.value + '%'; }
-    var th = el.closest('.cmsp-img'); if (th) { var box = $('.cmsp-thumb', th); box.innerHTML = el.value ? '<img src="' + esc(el.value) + '" alt="">' : '<span>brak</span>'; }
+    if (el.type === 'range') { var o = el.parentNode.querySelector('output'); if (o) o.textContent = el.value + (el.getAttribute('data-u') || '%'); }
+    var th = el.closest('.cmsp-img'); if (th && !/(Fx|Fy|Fit)$/.test(el.getAttribute('data-p'))) { var box = $('.cmsp-thumb', th); box.innerHTML = el.value ? '<img src="' + esc(el.value) + '" alt="">' : '<span>brak</span>'; }
+    if (th && el.type === 'text' && !/(Fx|Fy|Fit)$/.test(el.getAttribute('data-p'))) { var fb = $('.cmsp-focus', th); if (fb) { fb.hidden = !el.value; var im2 = $('img', fb); im2 && (im2.src = el.value || ''); } }
     var bg = el.closest('.cmsp-bg'); if (bg && /\.typ$/.test(el.getAttribute('data-p'))) bg.setAttribute('data-typ', el.value);
     var c = el.getAttribute('data-cnt'); if (c) { var n = $('[data-cn="' + c + '"]', scopeRoot); if (n) n.textContent = el.value.length; }
   }
@@ -191,10 +204,24 @@
       if (up) { var f = $('input[type=file]', up.parentNode); f.value = ''; f.click(); }
       if (rm) { var inp = $('[data-p]', rm.closest('.cmsp-img')); inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
     });
+    var drag = null;
+    function pick(ev) {
+      var fb = drag; if (!fb) return; var r = fb.getBoundingClientRect(), x = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 100), y = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 100), w = fb.parentNode;
+      var dot = $('.cmsp-fdot', fb); dot.style.left = x + '%'; dot.style.top = y + '%';
+      [['Fx', x], ['Fy', y]].forEach(function (z) { var h = $('[data-p$="' + z[0] + '"]', w); h.value = z[1]; h.dispatchEvent(new Event('input', { bubbles: true })); });
+    }
+    box.addEventListener('pointerdown', function (e) { var fb = e.target.closest('[data-fbox]'); if (!fb) return; e.preventDefault(); drag = fb; pick(e); try { fb.setPointerCapture(e.pointerId); } catch (x) {} });
+    box.addEventListener('pointermove', function (e) { if (drag) pick(e); });
+    box.addEventListener('pointerup', function () { drag = null; }); box.addEventListener('pointercancel', function () { drag = null; });
     box.addEventListener('change', function (e) {
       if (e.target.type !== 'file') return; var f = e.target.files[0]; if (!f) return; var inp = $('[data-p]', e.target.closest('.cmsp-img')), th = $('.cmsp-thumb', e.target.closest('.cmsp-img'));
       th.innerHTML = '<span>Wgrywanie…</span>';
-      upload(f).then(function (url) { inp.value = url; inp.dispatchEvent(new Event('input', { bubbles: true })); toast('Zdjęcie wgrane.'); }).catch(function (er) { th.innerHTML = '<span>błąd</span>'; toast(er.message || 'Nie udało się wgrać zdjęcia.'); });
+      upload(f).then(function (url) {
+        inp.value = url; inp.dispatchEvent(new Event('input', { bubbles: true }));
+        var wrap = e.target.closest('.cmsp-img'), sel = $('select[data-p$="Fit"]', wrap);
+        if (sel) { sel.value = 'contain'; sel.dispatchEvent(new Event('change', { bubbles: true })); }   // nowe zdjęcie: domyślnie w całości, bez przycinania
+        ['Fx', 'Fy'].forEach(function (k) { var h = $('[data-p$="' + k + '"]', wrap); if (h) { h.value = 50; h.dispatchEvent(new Event('input', { bubbles: true })); } }); var dt = $('.cmsp-fdot', wrap); if (dt) { dt.style.left = '50%'; dt.style.top = '50%'; }
+        toast('Zdjęcie wgrane. Ustaw punkt centralny albo zostaw dopasowanie „w całości”.'); }).catch(function (er) { th.innerHTML = '<span>błąd</span>'; toast(er.message || 'Nie udało się wgrać zdjęcia.'); });
     });
     var hl = function (e) {
       var el = e.target.closest && e.target.closest('[data-hp]'), pv = previewRef(); if (!el || !pv) return;

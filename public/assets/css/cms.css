@@ -147,3 +147,8 @@
   .cmsp-mdl{top:auto;width:100vw;height:62vh;border-left:0;border-top:1px solid #D2D1CD}
 }
 .cmsp-rt .cmsp-bd{display:inline-block;width:auto}
+.cmsp-focus{margin-top:.8rem;padding:.8rem;background:#F5F4F1;border:1px solid #D2D1CD;border-radius:10px}
+.cmsp-fbox{position:relative;display:inline-block;max-width:100%;margin:.4rem 0;cursor:crosshair;touch-action:none;line-height:0;user-select:none}
+.cmsp-fbox img{max-width:100%;max-height:240px;width:auto;height:auto;display:block;border-radius:4px}
+.cmsp-fdot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #ff4d00,0 2px 8px rgba(0,0,0,.45);background:rgba(255,77,0,.35);pointer-events:none}
+.cmsp-focus select{width:100%}
