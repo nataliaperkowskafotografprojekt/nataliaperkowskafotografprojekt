@@ -230,3 +230,17 @@
 .cmsp-side{flex-basis:232px;width:232px}
 .cmsp-pvmini{height:clamp(200px,34vh,340px)}
 @media (max-width:1000px){.cmsp-ng{display:flex;gap:.2rem;align-items:center}.cmsp-ng h2{display:none}.cmsp-nl{display:flex;gap:.2rem}.cmsp-nl[hidden]{display:flex}}
+
+/* podgląd po prawej, większy */
+.cmsp-ov{--pvw:clamp(320px,31vw,500px)}
+.cmsp-pvmini{flex:0 0 var(--pvw);width:var(--pvw);height:auto;border-bottom:0;border-left:1px solid #C3C0BA}
+.cmsp-pvmini .cmsp-pvbar{padding:.45rem .6rem}
+.cmsp-pvbar .cmsp-b2{min-height:28px;font-size:.74rem}
+.cmsp-ov:has(.cmsp-pvmini:not([hidden])) .cmsp-mdl{right:var(--pvw);width:clamp(400px,30vw,520px)}
+.cmsp-ov:has(.cmsp-mdl[open]) .cmsp-main{padding-right:0}
+.cmsp-ov:has(.cmsp-pvmini[hidden]) .cmsp-mdl{right:0}
+.cmsp-pv-big .cmsp-pvmini{flex:none}
+@media (max-width:1000px){
+  .cmsp-pvmini{flex:0 0 auto;width:auto;height:34vh;min-height:190px;border-left:0;border-bottom:1px solid #C3C0BA}
+  .cmsp-ov:has(.cmsp-pvmini:not([hidden])) .cmsp-mdl{right:0;width:100vw}
+}
