@@ -531,7 +531,8 @@
     var fbOn = !!pixelId(d);
     var foot = '<footer class="np-ftr"><p>© ' + new Date().getFullYear() + ' ' + esc(f.nazwa) + '. ' + plain(f.specjalizacja) + ' · ' + plain(f.miasto) + '. Obszar działania: ' + plain(f.obszar) + '.</p>' +
       '<p class="np-ftr-l"><a href="/polityka-prywatnosci/">Polityka prywatności</a> · <a href="/regulamin/">Regulamin</a>' + (fbOn ? ' · <button type="button" class="np-link" data-cookies>Ustawienia cookies</button>' : '') +
-      ' · <button type="button" class="np-link" data-panel>Panel administratora</button> · <a href="' + esc(d.stopka.autorUrl) + '" rel="noopener">' + esc(d.stopka.autor) + '</a></p></footer>';
+      ' · <button type="button" class="np-link" data-panel>Panel administratora</button></p></footer>' +
+      '<div class="np-credit"><a href="' + esc(safeUrl(d.stopka.autorUrl)) + '" rel="noopener" target="_blank" aria-label="' + esc(d.stopka.autor) + ' — otwiera się w nowej karcie"><span>Strona wykonana przez</span><img src="' + esc(safeUrl(d.stopka.logo || '/assets/img/logo-stronyaiwroclaw.svg')) + '" width="176" height="35" alt="Strony AI Wrocław" loading="lazy" decoding="async"></a></div>';
     var mbar = '<div class="np-mbar"><a class="np-btn" href="tel:' + esc(f.tel) + '">' + plain(tx('mbar_dzwon', 'Zadzwoń')) + '</a><a class="np-btn np-btn-line" href="/kontakt/#formularz">' + plain(tx('mbar_napisz', 'Napisz')) + '</a></div>';
     var fbev = k === 'cennik' ? 'ViewContent:Cennik' : pf ? 'ViewContent:Portfolio' : '';
     return side + '<div class="np-col"><main id="tresc"' + (fbev ? ' data-fb="' + fbev + '"' : '') + '>' + out + '</main>' + foot + '</div>' + mbar;

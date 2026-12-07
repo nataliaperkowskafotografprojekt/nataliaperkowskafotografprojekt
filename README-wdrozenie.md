@@ -51,6 +51,15 @@ Menu po lewej jest widoczne na każdej podstronie (od 701 px szerokości stale r
 
 **Przekierowania ze starych adresów** (`_redirects`): `/oferta/`→`/cennik/`, `/bony/`→`/cennik/#vouchery`, `/faq/`→`/regulamin/#faq`, `/opinie/`→`/#opinie`, `/aktualnosci/`→`/blog/`.
 
+### Układ panelu (grudzień 2026)
+- **Lewa kolumna:** u góry mini okienko z podglądem całej strony na żywo (przyciski: Komputer/Telefon, Cała/Do szerokości, Powiększ), pod nim wąskie menu zgrupowane tematycznie: Przegląd · Strona główna · Portfolio (z kategoriami) · Oferta · Pozostałe strony · Wygląd strony · SEO i marketing · Firma i konto. Nagłówki grup można zwijać i rozwijać; grupy ustawień są domyślnie zwinięte, a grupa z otwartą podstroną rozwija się sama.
+- **Środek:** edycja treści wybranej podstrony. Edycja pozycji (zdjęcie, wpis, opinia) otwiera się w szufladzie z prawej.
+- Podgląd na „Strona przeglądowa” przestał się trząść (stały rozmiar okna podglądu i stałe miejsce na pasek przewijania).
+
+### Stopka — logo Strony AI Wrocław
+- Pod stopką jest granatowy pasek „Strona wykonana przez” z logo, które prowadzi do www.stronyaiwroclaw.pl.
+- ⚠️ Nie mogłem pobrać oryginalnego pliku logo (połączenie z Twoją stroną było blokowane), więc w `public/assets/img/logo-stronyaiwroclaw.svg` jest **zastępczy napis** w Twoich kolorach. Podmień go na oryginał (`https://stronyaiwroclaw.pl/assets/img/logo-pelne-biale.svg`, wersja biała pasuje do ciemnego paska) pod tą samą nazwą pliku albo wpisz inny adres w panelu: Firma i konto → Dane firmy → „Stopka: adres logo autora”.
+
 ## 4. Uwagi projektowe (zmiany względem briefu)
 
 - **Edytor tekstu (jak w WordPressie):** każde pole tekstowe widoczne na stronie ma nad sobą pasek narzędzi: styl akapitu (akapit, nagłówki 2–4, cytat), pogrubienie, kursywa, podkreślenie, przekreślenie, listy, wyrównanie, link, czcionka, rozmiar (pt), wcięcia, wklejanie jako zwykły tekst, czyszczenie formatowania, znaki specjalne, linia pozioma, kolor, cofnij/ponów. Formatuje się zaznaczony fragment (np. jedno słowo), bez znaczników z gwiazdek. Zapis to oczyszczony HTML z białej listy znaczników (skrypty i obce atrybuty są usuwane zarówno przy wklejaniu, jak i przy wyświetlaniu na stronie). Stare teksty z gwiazdkami nadal działają i zamieniają się w HTML dopiero po pierwszej edycji pola. Przycisk „Aa Cały blok” zostaje dla ustawień całego bloku (szerokość, interlinia).

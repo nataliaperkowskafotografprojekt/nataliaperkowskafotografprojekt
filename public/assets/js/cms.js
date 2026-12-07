@@ -121,22 +121,35 @@
     }
     function theme() { try { return NPR.themeCss(getSt()); } catch (e) { return ''; } }
     fr.srcdoc = '<!doctype html><html lang="pl" class="js np-prev"><head><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="/assets/css/krytyczny.css"><link rel="stylesheet" href="/assets/css/site.css"><style>' + PREV_CSS + '</style><style id="np-theme">' + theme() + '</style></head><body>' + body() + '</body></html>';
-    var ch = 800, sc = 1, mode = S.pvMode || 'page';
+    var ch = 800, sc = 0, mode = S.pvMode || 'page', lastW = 0, lastH = 0, shown = false, mq = 0, fq = 0;
+    fr.style.visibility = 'hidden';
+    function reveal() { if (!shown) { shown = true; fr.style.visibility = ''; } }
+    setTimeout(reveal, 1800);
     function fit() {
-      var W = mobile ? 390 : 1280, bw = box.clientWidth || 600, bh = box.clientHeight || 600;
-      sc = mode === 'page' ? Math.max(.22, Math.min(bw / W, bh / ch, 1)) : Math.min(bw / W, 1.2);
-      if (mobile && mode !== 'page') sc = Math.min(1, bw / W);
-      fr.style.width = W + 'px'; fr.style.height = ch + 'px'; fr.style.transform = 'scale(' + sc + ')';
-      wrap.style.width = Math.round(W * sc) + 'px'; wrap.style.height = Math.round(ch * sc) + 'px';
+      var cs = W.getComputedStyle(box), px = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0), py = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      var Wd = mobile ? 390 : 1280, bw = Math.max(60, box.clientWidth - px), bh = Math.max(60, box.clientHeight - py);
+      var s2 = mode === 'page' ? Math.max(.05, Math.min(bw / Wd, bh / ch, 1)) : Math.min(bw / Wd, 1);
+      s2 = Math.floor(s2 * 1000) / 1000;
+      box.classList.toggle('cmsp-pv-fit', mode === 'page');
+      if (s2 === sc && Wd === lastW && ch === lastH) return;
+      sc = s2; lastW = Wd; lastH = ch;
+      fr.style.width = Wd + 'px'; fr.style.height = ch + 'px'; fr.style.transform = 'scale(' + sc + ')';
+      wrap.style.width = Math.floor(Wd * sc) + 'px'; wrap.style.height = Math.floor(ch * sc) + 'px';
     }
+    function fitSoon() { if (fq) return; fq = W.requestAnimationFrame(function () { fq = 0; fit(); }); }
     function measure() {
-      var d = doc(); if (!d || !d.body) return;
-      var h = Math.max(700, Math.ceil(d.body.getBoundingClientRect().height)); if (h !== ch) { ch = h; fit(); }
+      if (mq) return;
+      mq = W.requestAnimationFrame(function () {
+        mq = 0; var d = doc(); if (!d || !d.body) return;
+        var h = Math.max(700, Math.ceil(d.body.getBoundingClientRect().height));
+        if (Math.abs(h - ch) > 3) ch = h;
+        fit(); reveal();
+      });
     }
     function doc() { try { return fr.contentDocument; } catch (e) { return null; } }
     fr.addEventListener('load', function () {
       ready = true; var d = doc(); if (!d) return;
-      d.addEventListener('click', function (e) { e.preventDefault(); var el = e.target.closest && e.target.closest('[data-f]'); if (el) editPath(el.getAttribute('data-f')); });
+      d.addEventListener('click', function (e) { e.preventDefault(); var el = e.target.closest && e.target.closest('[data-f]'); if (el) { S.pvSmall && S.pvSmall(); editPath(el.getAttribute('data-f')); } });
       d.addEventListener('submit', function (e) { e.preventDefault(); });
       d.addEventListener('load', function () { measure(); }, true);
       try { new fr.contentWindow.ResizeObserver(measure).observe(d.body); } catch (e) {}
@@ -145,11 +158,12 @@
     });
     var wrap = D.createElement('div'); wrap.className = 'cmsp-pvw'; wrap.appendChild(fr);
     box.innerHTML = ''; box.appendChild(wrap); fit();
-    ro = W.ResizeObserver ? new ResizeObserver(fit) : null; ro && ro.observe(box);
+    ro = W.ResizeObserver ? new ResizeObserver(fitSoon) : null; ro && ro.observe(box);
     this.update = function () { if (!ready) return; var d = doc(); if (!d) return; try { var th = d.getElementById('np-theme'); if (th) th.textContent = theme(); var y = d.documentElement.scrollTop; hlEl = null; d.body.innerHTML = body(); measure(); } catch (e) {} };
     this.reload = function () { ready = false; fr.srcdoc = fr.srcdoc.replace(/<body>[\s\S]*<\/body>/, function () { return '<body>' + body() + '</body>'; }); };
     this.setMobile = function (m) { mobile = !!m; fit(); };
     this.setMode = function (m) { mode = S.pvMode = m; fit(); };
+    this.refit = function () { fit(); };
     function scrollTo(el, off) { var r = el.getBoundingClientRect(); box.scrollTo({ top: Math.max(0, r.top * sc - (off == null ? 24 : off)), behavior: 'smooth' }); }
     this.goto = function (sec) {
       var d = doc(); if (!ready || !d) { S.pvGoto = sec; return; }
@@ -541,13 +555,18 @@
     var n = { blog: NPR.aktywneWpisy(st).length, cennik: (st.pakiety || []).length, portfolio: pfn, opinie: NPR.opinieWidoczne(st).length, faq: (st.strony.regulamin.faq.pytania || []).length, home: (st.strony.home.slider.zdjecia || []).length }[id];
     return n == null ? '' : n;
   }
+  S.navClosed = S.navClosed || null;
+  function navItems(g) { return g.g === 'Portfolio' ? g.items.concat(NPR.pfAll(S.st).map(function (k) { return [k, S.st.strony[k].menu + (S.st.strony[k].on === false ? ' (ukryta)' : '')]; })) : g.items; }
   function navHtml() {
-    return SC.nav.map(function (g) {
-      var items = g.g === 'Portfolio' ? g.items.concat(NPR.pfAll(S.st).map(function (k) { return [k, S.st.strony[k].menu + (S.st.strony[k].on === false ? ' (ukryta)' : '')]; })) : g.items;
-      return '<div class="cmsp-ng"><h2>' + esc(g.g) + '</h2>' + items.map(function (it) {
+    if (!S.navClosed) { S.navClosed = {}; SC.nav.forEach(function (g) { if (g.fold) S.navClosed[g.g] = 1; }); }
+    return SC.nav.map(function (g, gi) {
+      var items = navItems(g), has = items.some(function (it) { return it[0] === S.page; });
+      if (has) delete S.navClosed[g.g];
+      var closed = !!S.navClosed[g.g], tot = '';
+      return '<div class="cmsp-ng' + (closed ? ' cmsp-ngc' : '') + '"><h2><button type="button" class="cmsp-nh" data-ng="' + gi + '" aria-expanded="' + (closed ? 'false' : 'true') + '"><span>' + esc(g.g) + '</span><i aria-hidden="true">' + (closed ? '+' : '–') + '</i></button></h2><div class="cmsp-nl"' + (closed ? ' hidden' : '') + '>' + items.map(function (it) {
         var n = count(it[0]);
         return '<button type="button" data-go="' + it[0] + '"' + (S.page === it[0] ? ' aria-current="page"' : '') + '>' + esc(it[1]) + (n !== '' ? ' <span class="cmsp-n' + (it[0] === 'blog' && n ? ' cmsp-ng2' : '') + '">' + n + '</span>' : '') + '</button>';
-      }).join('') + '</div>';
+      }).join('') + '</div></div>';
     }).join('');
   }
   function refreshNavCounts() { var n = $('.cmsp-nav', root); if (n) n.innerHTML = navHtml(); }
@@ -565,12 +584,19 @@
     });
     return h;
   }
+  function setBig(on) {
+    root.classList.toggle('cmsp-pv-big', !!on);
+    var b = $('[data-big]', root); if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? 'Zamknij' : 'Powiększ'; }
+    setTimeout(function () { S.pv && S.pv.refit(); }, 30); setTimeout(function () { S.pv && S.pv.refit(); }, 200);
+  }
+  S.pvSmall = function () { if (root && root.classList.contains('cmsp-pv-big')) setBig(false); };
+  D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root && root.classList.contains('cmsp-pv-big')) { e.stopPropagation(); setBig(false); } }, true);
   function mountPreview(box, pk) {
     var bar = $('.cmsp-pvbar', box.parentNode);
     S.pv = new Preview(box, pk, function () { return S.draft || S.st; }); S.previews = [S.pv];
     bar.addEventListener('click', function (e) {
-      var pm = e.target.closest('[data-pm]'), nv = e.target.closest('[data-nav]');
-      if (nv) { var off = root.classList.toggle('cmsp-nav-off'); nv.setAttribute('aria-pressed', off ? 'true' : 'false'); setTimeout(function () { S.pv && S.pv.setMode(S.pvMode || 'page'); }, 60); return; }
+      var pm = e.target.closest('[data-pm]'), bg = e.target.closest('[data-big]');
+      if (bg) { setBig(!root.classList.contains('cmsp-pv-big')); return; }
       if (pm) { $$('[data-pm]', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === pm ? 'true' : 'false'); }); S.pv.setMode(pm.getAttribute('data-pm')); return; }
       var b = e.target.closest('[data-vw]'); if (!b) return;
       $$('[data-vw]', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
@@ -583,9 +609,15 @@
     var fn = CUSTOM_PAGES[id], pg = PG(id), split = !fn && pg && pg.page;
     S.draft = null; S.pvOver = null; closeModals();
     main.className = 'cmsp-main' + (split ? ' cmsp-split' : '');
-    main.innerHTML = split ? '<div class="cmsp-pvcol"><div class="cmsp-pvbar" role="toolbar" aria-label="Widok podglądu"><strong>Podgląd na żywo</strong><span>Kliknij element, aby go edytować</span><button type="button" class="cmsp-b2" data-vw="d" aria-pressed="true">Komputer</button><button type="button" class="cmsp-b2" data-vw="m" aria-pressed="false">Telefon</button><span class="cmsp-sep"></span><button type="button" class="cmsp-b2" data-pm="page" aria-pressed="' + ((S.pvMode || 'page') === 'page') + '">Cała strona</button><button type="button" class="cmsp-b2" data-pm="width" aria-pressed="' + (S.pvMode === 'width') + '">Dopasuj do szerokości</button><button type="button" class="cmsp-b2" data-nav aria-pressed="false" title="Ukryj lub pokaż menu paneli po lewej">Menu paneli</button></div><div class="cmsp-pvbox"></div></div><div class="cmsp-edcol">' + renderSchemaPage(id) + '</div>' : '<div class="cmsp-edcol">' + (fn ? fn() : (pg ? renderSchemaPage(id) : '<p class="cmsp-empty">Nie ma takiej strony.</p>')) + '</div>';
+    var slot = $('#cmsp-pvslot', root);
+    main.innerHTML = '<div class="cmsp-edcol">' + (fn ? fn() : (pg ? renderSchemaPage(id) : '<p class="cmsp-empty">Nie ma takiej strony.</p>')) + '</div>';
+    root.classList.remove('cmsp-pv-big');
+    if (split) {
+      slot.hidden = false;
+      slot.innerHTML = '<div class="cmsp-pvbar" role="toolbar" aria-label="Widok podglądu"><strong>Podgląd na żywo</strong><button type="button" class="cmsp-b2" data-big aria-pressed="false" title="Powiększ podgląd (Esc zamyka)">Powiększ</button><span class="cmsp-hint">Kliknij element na podglądzie, aby go edytować</span><span class="cmsp-seg"><button type="button" class="cmsp-b2" data-vw="d" aria-pressed="true">Komputer</button><button type="button" class="cmsp-b2" data-vw="m" aria-pressed="false">Telefon</button></span><span class="cmsp-seg"><button type="button" class="cmsp-b2" data-pm="page" aria-pressed="' + ((S.pvMode || 'page') === 'page') + '" title="Cała strona w oknie">Cała</button><button type="button" class="cmsp-b2" data-pm="width" aria-pressed="' + (S.pvMode === 'width') + '" title="Dopasuj do szerokości okna">Do szerokości</button></span></div><div class="cmsp-pvbox"></div>';
+    } else { slot.hidden = true; slot.innerHTML = ''; }
     refreshNavCounts();
-    if (split) mountPreview($('.cmsp-pvbox', main), pg.page);
+    if (split) mountPreview($('.cmsp-pvbox', slot), pg.page);
     if (CUSTOM_PAGES_AFTER[id]) CUSTOM_PAGES_AFTER[id]();
     var ec = $('.cmsp-edcol', main); ec && (ec.scrollTop = 0); var h1 = $('#cmsp-h1', main); h1 && h1.focus({ preventScroll: true });
   }
@@ -738,12 +770,13 @@
     root.innerHTML = '<header class="cmsp-top"><div class="cmsp-brand"><img src="' + esc(S.st.firma.logoCiemne) + '" alt="" width="233" height="89"><div><strong id="cmsp-t">' + esc(S.st.firma.nazwa) + '</strong><span>Panel administratora</span></div></div>' +
       '<span class="cmsp-save cmsp-ok" role="status" aria-live="polite"><i class="cmsp-dot"></i><b>Zapisano</b></span><div class="cmsp-ta"><button type="button" class="cmsp-b2" data-act="view">Zobacz stronę</button><button type="button" class="cmsp-b2" data-act="logout">Wyloguj</button></div></header>' +
       (S.demo ? '<div class="cmsp-demo" role="status">Tryb demonstracyjny — zmiany zapisują się tylko na tym komputerze</div>' : '') +
-      '<div class="cmsp-body"><nav class="cmsp-nav" aria-label="Menu panelu">' + navHtml() + '</nav><main class="cmsp-main" id="cmsp-main"></main></div><div class="cmsp-toast" role="status" aria-live="polite"></div>';
+      '<div class="cmsp-body"><aside class="cmsp-side"><section class="cmsp-pvmini" id="cmsp-pvslot" aria-label="Podgląd strony na żywo" hidden></section><nav class="cmsp-nav" aria-label="Menu panelu">' + navHtml() + '</nav></aside><main class="cmsp-main" id="cmsp-main"></main></div><div class="cmsp-toast" role="status" aria-live="polite"></div>';
     D.body.appendChild(root); main = $('#cmsp-main', root);
     // pola stron
     bindFields(main, function () { return S.st; }, function (el) { touched(); if (el.hasAttribute('data-cnt')) return; var b = el.closest('.cmsp-blk'); }, function () { return S.pv; });
     main.addEventListener('click', listClick);
     root.addEventListener('click', function (e) {
+      var ngb = e.target.closest('[data-ng]'); if (ngb) { var gg = SC.nav[+ngb.getAttribute('data-ng')]; if (S.navClosed[gg.g]) delete S.navClosed[gg.g]; else S.navClosed[gg.g] = 1; refreshNavCounts(); return; }
       var g = e.target.closest('[data-go]'); if (g) { render(g.getAttribute('data-go')); return; }
       var q = e.target.closest('[data-q]'); if (q) { render('blog'); setTimeout(function () { var L = S.lists['strony.blog.wpisy']; L && openModal(L, -1); }, 60); return; }
       var a = e.target.closest('[data-act]'); if (!a) return; var act = a.getAttribute('data-act');

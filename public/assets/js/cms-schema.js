@@ -108,7 +108,7 @@
       dane: {
         t: 'Dane firmy i RODO', d: 'Dane administratora i klauzula informacyjna pod formularzem. Wpisz brakujące dane: adres i NIP.', page: 'kontakt',
         blocks: [
-          { t: 'Firma', sec: 'start', fields: [X('firma.nazwa', 'Nazwa firmy'), X('firma.osoba', 'Imię i nazwisko'), X('firma.specjalizacja', 'Specjalizacja'), X('firma.region', 'Województwo / region'), AREA('firma.opisKrotki', 'Krótki opis firmy (Google)', { rows: 2 }), X('domena', 'Adres strony (https://domena.pl)', 'url'), X('stopka.autor', 'Stopka: podpis autora strony'), X('stopka.autorUrl', 'Stopka: link autora strony', 'url')] },
+          { t: 'Firma', sec: 'start', fields: [X('firma.nazwa', 'Nazwa firmy'), X('firma.osoba', 'Imię i nazwisko'), X('firma.specjalizacja', 'Specjalizacja'), X('firma.region', 'Województwo / region'), AREA('firma.opisKrotki', 'Krótki opis firmy (Google)', { rows: 2 }), X('domena', 'Adres strony (https://domena.pl)', 'url'), X('stopka.autor', 'Stopka: podpis autora strony'), X('stopka.autorUrl', 'Stopka: link autora strony', 'url'), X('stopka.logo', 'Stopka: adres logo autora (np. /assets/img/logo-stronyaiwroclaw.svg)', 'url')] },
           { t: 'Administrator danych (RODO)', sec: 'formularz', fields: [AREA('rodo.administrator', 'Administrator danych', { rows: 2 }), X('rodo.adres', 'Adres administratora'), X('rodo.nip', 'NIP'), AREA('rodo.klauzula', 'Treść klauzuli informacyjnej pod formularzem', { rows: 10, hint: 'Znaczniki {administrator}, {adres}, {nip} zastępowane są danymi powyżej. Nie dodawaj obowiązkowej zgody — wysłanie zapytania jej nie wymaga.' }), AREA('strony.polityka.dodatek', 'Dodatkowy tekst na końcu Polityki prywatności (opcjonalnie)', { rows: 4 })] }
         ]
       },
@@ -145,7 +145,9 @@
       { g: 'Portfolio', items: [['portfolio', 'Strona przeglądowa'], ['kategorie', 'Kategorie (dodaj / usuń)']] },
       { g: 'Oferta', items: [['cennik', 'Cennik i vouchery'], ['regulamin', 'Regulamin'], ['faq', 'FAQ']] },
       { g: 'Pozostałe strony', items: [['kontakt', 'Kontakt i formularz'], ['blog', 'Blog'], ['o-mnie', 'O mnie']] },
-      { g: 'Ustawienia', items: [['wyglad', 'Logo i wygląd'], ['napisy', 'Napisy i przyciski'], ['dane', 'Dane firmy i RODO'], ['sekcje', 'Menu strony'], ['seo', 'SEO (tytuły i opisy)'], ['piksel', 'Piksel Facebooka i integracje'], ['jezyki', 'Wersje językowe'], ['haslo', 'Zmiana hasła'], ['kopia', 'Kopia zapasowa']] }
+      { g: 'Wygląd strony', items: [['wyglad', 'Logo, kolory, tła'], ['napisy', 'Napisy i przyciski'], ['sekcje', 'Menu strony']], fold: 1 },
+      { g: 'SEO i marketing', items: [['seo', 'SEO (tytuły i opisy)'], ['piksel', 'Piksel Facebooka'], ['jezyki', 'Wersje językowe']], fold: 1 },
+      { g: 'Firma i konto', items: [['dane', 'Dane firmy i RODO'], ['haslo', 'Zmiana hasła'], ['kopia', 'Kopia zapasowa']], fold: 1 }
     ],
     pages: pages,
     pfSchema: pfSchema,
