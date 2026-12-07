@@ -66,7 +66,8 @@
     },
     portfolio: {
       t: 'Portfolio — strona przeglądowa', d: 'Strona z kafelkami pięciu kategorii. Zdjęcia i teksty edytujesz w poszczególnych kategoriach (menu po lewej).', page: 'portfolio',
-      blocks: [{ t: 'Nagłówek podstrony', sec: 'start', fields: [X('strony.portfolio.tlo.h1', 'Nagłówek (H1)'), AREA('strony.portfolio.tlo.wstep', 'Wprowadzenie', { rows: 2 })] }]
+      blocks: [{ t: 'Nagłówek podstrony', sec: 'start', fields: [X('strony.portfolio.tlo.h1', 'Nagłówek (H1)'), AREA('strony.portfolio.tlo.wstep', 'Wprowadzenie', { rows: 2 })] },
+        { t: 'Szerokość kafelków kategorii', sec: 'start', fields: [X('strony.portfolio.tlo.szer', 'Szerokość strefy z kafelkami (% szerokości strony)', 'range', { min: 40, max: 100, step: 2, unit: '%' })], note: 'Im więcej, tym większe kafelki. 100% = od krawędzi do krawędzi treści.' }]
     },
     regulamin: {
       t: 'Regulamin', d: 'Regulamin sesji zdjęciowej. Śródtytuł: wiersz zaczynający się od „## ”.', page: 'regulamin',

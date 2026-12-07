@@ -37,12 +37,13 @@
   }
   var TODO_RE = /\[((?:DO |DANE |LOGO |HASŁO |LINK )[^\]]*)\]/g;
   function todo(h) { return h.replace(TODO_RE, '<mark class="np-todo">[$1]</mark>'); }
-  function clean(s) { return String(s == null ? '' : s).replace(TODO_RE, '').replace(/\s{2,}/g, ' ').trim(); }
+  function clean(s) { s = String(s == null ? '' : s); if (isRich(s)) s = s.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, '').replace(/<\/(p|h[2-4]|li|blockquote|div)>|<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'); return s.replace(TODO_RE, '').replace(/\s{2,}/g, ' ').trim(); }
   function inline(h) {
     return todo(h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em class="np-it">$1</em>'));
   }
   // *kursywa*, **pogrubienie**, pusta linia = akapit, „# ” = nagłówek sekcji, „## ” = śródtytuł, „---” = delikatna linia
   function fmt(s) {
+    if (isRich(s)) return todo(sanitizeRich(s, false));
     return esc(s).split(/\n{2,}/).map(function (b) {
       return b.split('\n').map(function (l) {
         if (/^-{3,}$/.test(l.trim())) return '<hr class="np-hr">';
@@ -52,7 +53,7 @@
       }).join('');
     }).join('');
   }
-  function plain(s) { return todo(esc(s)); }
+  function plain(s) { return isRich(s) ? todo(sanitizeRich(s, true)) : todo(esc(s)); }
   function safeUrl(u) {
     u = String(u || '').trim();
     return /^(https?:\/\/|\/(?!\/)|mailto:|tel:|#)/i.test(u) ? u : '';
@@ -206,8 +207,8 @@
       g.push({ '@type': 'BreadcrumbList', itemListElement: crumbs });
     }
     if (k === 'regulamin') {
-      var qa = ((d.strony.regulamin.faq || {}).pytania || []).filter(function (x) { return x.widoczna !== false && x.ok && x.q && x.a && clean(x.a) === String(x.a).trim(); });
-      if (qa.length) g.push({ '@type': 'FAQPage', mainEntity: qa.map(function (x) { return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } }; }) });
+      var qa = ((d.strony.regulamin.faq || {}).pytania || []).filter(function (x) { return x.widoczna !== false && x.ok && x.q && x.a && clean(x.a).length > 0; });
+      if (qa.length) g.push({ '@type': 'FAQPage', mainEntity: qa.map(function (x) { return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: clean(x.a) } }; }) });
     }
     if (k === 'blog-post' && post) {
       g.push({ '@type': 'BlogPosting', headline: post.tytul, datePublished: post.data || post.od || undefined, description: clean(seo.desc), inLanguage: 'pl-PL', url: base + pg.url,
@@ -244,6 +245,69 @@
   function encStyl(p) { return String(p).replace(/\./g, '~'); }
   var FONTS = { cormorant: '"Cormorant Garamond",Georgia,serif', inter: 'Inter,system-ui,sans-serif', playfair: '"Playfair Display",Georgia,serif', lora: 'Lora,Georgia,serif', montserrat: 'Montserrat,Inter,sans-serif', dancing: '"Dancing Script",cursive', georgia: 'Georgia,"Times New Roman",serif', arial: 'Arial,Helvetica,sans-serif', courier: '"Courier New",monospace' };
   var FONT_LBL = [['cormorant', 'Cormorant Garamond (elegancka szeryfowa — jak na stronie)'], ['inter', 'Inter (nowoczesna bezszeryfowa — jak na stronie)'], ['playfair', 'Playfair Display (wyrazista szeryfowa)'], ['lora', 'Lora (czytelna szeryfowa)'], ['montserrat', 'Montserrat (geometryczna)'], ['dancing', 'Dancing Script (pismo odręczne)'], ['georgia', 'Georgia'], ['arial', 'Arial'], ['courier', 'Courier New (maszynowa)']];
+
+  /* ---------- tekst sformatowany w edytorze wizualnym (HTML z białej listy znaczników) ---------- */
+  var RICH_RE = /<(p|h[2-4]|ul|ol|li|blockquote|div|strong|b|em|i|u|s|span|a|br|hr|font|sub|sup)(\s[^>]*)?\/?>/i;
+  function isRich(s) { return typeof s === 'string' && RICH_RE.test(s); }
+  var RF = { cormorant: 'Cormorant Garamond', inter: 'Inter', playfair: 'Playfair Display', lora: 'Lora', montserrat: 'Montserrat', dancing: 'Dancing Script', georgia: 'Georgia', arial: 'Arial', times: 'Times New Roman', mono: 'Courier New' };
+  function rfont(v) {
+    v = String(v || '').toLowerCase();
+    for (var k in RF) if (v.indexOf(RF[k].toLowerCase()) >= 0) return FONTS[k];
+    return '';
+  }
+  function rcolor(v) { v = String(v || '').trim(); return /^#[0-9a-f]{3,8}$/i.test(v) || /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\)$/i.test(v) ? v : ''; }
+  function rstyle(str, kind) {
+    var out = [];
+    String(str || '').split(';').forEach(function (d) {
+      var i = d.indexOf(':'); if (i < 1) return;
+      var k = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1).trim().replace(/\s*!important$/i, ''), m, f;
+      if (kind === 'span') {
+        if (k === 'font-family' && (f = rfont(v))) out.push('font-family:' + f);
+        else if (k === 'font-size' && (m = v.match(/^(\d{1,3}(?:\.\d{1,2})?)(px|pt|rem|em)$/i))) { var n = Number(m[1]), u = m[2].toLowerCase(); if ((u === 'px' && n >= 8 && n <= 200) || (u === 'pt' && n >= 6 && n <= 150) || ((u === 'rem' || u === 'em') && n >= .5 && n <= 12)) out.push('font-size:' + n + u); }
+        else if (k === 'color' && (f = rcolor(v))) out.push('color:' + f);
+        else if (k === 'font-weight' && /^(bold|700|800|900|normal|400|300|500|600)$/i.test(v)) out.push('font-weight:' + v.toLowerCase());
+        else if (k === 'font-style' && /^(italic|normal)$/i.test(v)) out.push('font-style:' + v.toLowerCase());
+        else if ((k === 'text-decoration' || k === 'text-decoration-line') && /^(underline|line-through|none)$/i.test(v.split(' ')[0])) out.push('text-decoration:' + v.split(' ')[0].toLowerCase());
+      } else {
+        if (k === 'text-align' && /^(left|center|right|justify)$/i.test(v)) out.push('text-align:' + v.toLowerCase());
+        else if ((k === 'margin-left' || k === 'padding-left') && (m = v.match(/^(\d{1,3}(?:\.\d+)?)(px|rem|em)$/i))) { var q = Number(m[1]) * (m[2] === 'px' ? 1 : 16); if (q > 0 && q <= 320) out.push('margin-left:' + m[1] + m[2].toLowerCase()); }
+      }
+    });
+    return out.join(';');
+  }
+  function rattr(attrs, name) { var m = new RegExp('\\s' + name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i').exec(' ' + attrs); return m ? (m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]) : null; }
+  function dec(t) { return String(t).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'); }
+  function sanitizeRich(html, inlineOnly) {
+    var BL = { p: 1, h2: 1, h3: 1, h4: 1, blockquote: 1, ul: 1, ol: 1, li: 1, div: 1 }, IN = { strong: 1, em: 1, u: 1, s: 1, span: 1, a: 1, sub: 1, sup: 1 };
+    var MAP = { b: 'strong', i: 'em', strike: 's', del: 's', div: 'p', h1: 'h2', h5: 'h4', h6: 'h4', font: 'span' };
+    var out = '', stack = [];
+    String(html == null ? '' : html).replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|iframe|object|embed|svg|math|template)\b[\s\S]*?<\/\1\s*>/gi, '').split(/(<[^<>]*>)/).forEach(function (tk) {
+      if (!tk) return;
+      var m = /^<(\/?)([a-zA-Z0-9]+)([^<>]*?)\/?>$/.exec(tk);
+      if (!m) { out += tk.replace(/&(?!(?:amp|lt|gt|quot|nbsp|#\d{1,6}|#x[0-9a-f]{1,6});)/gi, '&amp;').replace(/[<>]/g, function (c) { return c === '<' ? '&lt;' : '&gt;'; }).replace(/"/g, '&quot;'); return; }
+      var close = !!m[1], tag = m[2].toLowerCase(), attrs = m[3] || '', t = MAP[tag] || tag;
+      if (tag === 'br') { if (!close) out += '<br>'; return; }
+      if (tag === 'hr') { if (!close && !inlineOnly) out += '<hr class="np-hr">'; return; }
+      var isBl = !!BL[t], isIn = !!IN[t];
+      if (!isBl && !isIn) return;
+      if (isBl && inlineOnly) { if (close && (t === 'p' || t === 'li' || t === 'h2' || t === 'h3' || t === 'h4' || t === 'blockquote')) out += '<br>'; return; }
+      if (close) { var i = stack.lastIndexOf(t); if (i < 0) return; while (stack.length > i) out += '</' + stack.pop() + '>'; return; }
+      var at = '', st;
+      if (t === 'a') {
+        var href = safeUrl(dec(rattr(attrs, 'href') || ''));
+        if (!href) return;
+        at = ' href="' + esc(href) + '"' + (/^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '');
+      } else if (tag === 'font') {
+        var fc = rcolor(rattr(attrs, 'color') || ''), ff = rfont(rattr(attrs, 'face') || '');
+        st = (ff ? 'font-family:' + ff : '') + (fc ? (ff ? ';' : '') + 'color:' + fc : ''); if (st) at = ' style="' + esc(st) + '"';
+      } else if (t === 'span') { st = rstyle(dec(rattr(attrs, 'style') || ''), 'span'); if (st) at = ' style="' + esc(st) + '"'; }
+      else if (isBl && t !== 'ul' && t !== 'ol') { st = rstyle(dec(rattr(attrs, 'style') || ''), 'blk'); var al = rattr(attrs, 'align'); if (!/text-align/.test(st || '') && al && /^(left|center|right|justify)$/i.test(al)) st = (st ? st + ';' : '') + 'text-align:' + al.toLowerCase(); if (st) at = ' style="' + esc(st) + '"'; }
+      if (isBl && t === 'p' && stack.length && stack[stack.length - 1] === 'p') out += '</p>', stack.pop();
+      out += '<' + t + at + '>'; stack.push(t);
+    });
+    while (stack.length) out += '</' + stack.pop() + '>';
+    return out;
+  }
   function nr(v, a, b) { if (v === '' || v == null) return null; v = Number(v); return isFinite(v) && v >= a && v <= b ? v : null; }
   function stylCss(d) {
     var S = d.styl || {}, out = [];
@@ -301,6 +365,7 @@
     function btn(href, text, cls, extra) { return '<a class="np-btn ' + (cls || '') + '" href="' + esc(safeUrl(href) || '#') + '"' + (extra || '') + '>' + plain(text) + '</a>'; }
     function ttl(id, text, path, tag) { return '<' + (tag || 'h1') + ' id="' + id + '-h" class="np-ttl"' + fa(path) + '>' + plain(text) + '</' + (tag || 'h1') + '>'; }
     function lines(t) {
+      if (isRich(t)) return todo(sanitizeRich(t, false));
       return String(t || '').split('\n').map(function (l) { return l.trim() ? '<p>' + inline(esc(l)) + '</p>' : '<p class="np-gap" aria-hidden="true"></p>'; }).join('');
     }
 
@@ -341,7 +406,8 @@
         var c = S[key], z0 = (c.zdjecia || []).filter(function (z) { return z.img && z.widoczna !== false; })[0];
         return '<li><a class="np-tile" href="' + pageByKey(key, d).url + '">' + (z0 ? imgTag(z0.img, z0.alt, { ob: z0,  cls: 'np-tile-img', thumb: 1, sizes: '(max-width:700px) 50vw, 20vw' }) : '') + '<span class="np-tile-t"' + fa('strony.' + key + '.menu') + '>' + plain(c.menu) + '</span></a></li>';
       }).join('');
-      out += '<section id="start" class="np-pg" aria-labelledby="start-h">' + ttl('start', T0.h1, 'strony.portfolio.tlo.h1') + (T0.wstep ? '<p class="np-lead"' + fa('strony.portfolio.tlo.wstep') + '>' + plain(T0.wstep) + '</p>' : '') +
+      var pw = nr(T0.szer, 40, 100) || 96;
+      out += '<section id="start" class="np-pg np-pf-over" style="width:' + pw + '%" aria-labelledby="start-h">' + ttl('start', T0.h1, 'strony.portfolio.tlo.h1') + (T0.wstep ? '<p class="np-lead"' + fa('strony.portfolio.tlo.wstep') + '>' + plain(T0.wstep) + '</p>' : '') +
         '<ul class="np-tiles">' + tiles + '</ul></section>';
     }
 
@@ -498,7 +564,7 @@
     return 'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ' + (d.domena || '').replace(/\/$/, '') + '/sitemap.xml\n';
   }
 
-  return { PAGES: PAGES, PF: PF, themeCss: themeCss, encStyl: encStyl, FONT_LBL: FONT_LBL, isPf: isPf, pfAll: pfAll, pfKeys: pfKeys, pfPage: pfPage, MENU_KEYS: MENU_KEYS, esc: esc, fmt: fmt, plain: plain, clean: clean, safeUrl: safeUrl, merge: merge, clone: clone, get: get, set: set, today: today, status: status,
+  return { PAGES: PAGES, PF: PF, themeCss: themeCss, FONTS: FONTS, isRich: isRich, sanitizeRich: sanitizeRich, encStyl: encStyl, FONT_LBL: FONT_LBL, isPf: isPf, pfAll: pfAll, pfKeys: pfKeys, pfPage: pfPage, MENU_KEYS: MENU_KEYS, esc: esc, fmt: fmt, plain: plain, clean: clean, safeUrl: safeUrl, merge: merge, clone: clone, get: get, set: set, today: today, status: status,
     aktywneWpisy: aktywneWpisy, opinieWidoczne: opinieWidoczne, pageVisible: pageVisible, menuItems: menuItems, menuAll: menuAll, pixelId: pixelId, pageByKey: pageByKey, pageByPath: pageByPath,
     resolve: resolve, findPost: findPost, postSlug: postSlug, slugify: slugify, info: info,
     renderHead: renderHead, renderBody: renderBody, headPatch: headPatch, jsonld: jsonld, sitemap: sitemap, robots: robots, fmtDate: fmtDate, polityka: polityka, imgTag: imgTag };

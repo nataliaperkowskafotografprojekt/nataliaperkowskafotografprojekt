@@ -62,7 +62,7 @@
   function styHas(enc) { var t = (S.st.styl || {})[enc]; return !!(t && Object.keys(t).length); }
   function styBtn(hp) {
     var enc = NPR.encStyl(hp);
-    return '<div class="cmsp-sbar"><button type="button" class="cmsp-sbtn" data-sty="' + esc(enc) + '" aria-expanded="false">Aa Wygląd tekstu' + (styHas(enc) ? ' <b title="Ustawiono własny wygląd">●</b>' : '') + '</button><div class="cmsp-sty" data-enc="' + esc(enc) + '" hidden></div></div>';
+    return '<div class="cmsp-sbar"><button type="button" class="cmsp-sbtn" data-sty="' + esc(enc) + '" aria-expanded="false">Aa Cały blok: szerokość, interlinia…' + (styHas(enc) ? ' <b title="Ustawiono własny wygląd">●</b>' : '') + '</button><div class="cmsp-sty" data-enc="' + esc(enc) + '" hidden></div></div>';
   }
   function styHtml(enc) {
     var t = ((S.st.styl || {})[enc]) || {}, id = 'sty' + (++UID);
@@ -89,7 +89,7 @@
     });
     touched();
   }
-  function styMark(box) { var b = $('.cmsp-sbtn', box.parentNode), on = styHas(box.getAttribute('data-enc')); b.innerHTML = 'Aa Wygląd tekstu' + (on ? ' <b title="Ustawiono własny wygląd">●</b>' : ''); }
+  function styMark(box) { var b = $('.cmsp-sbtn', box.parentNode), on = styHas(box.getAttribute('data-enc')); b.innerHTML = 'Aa Cały blok: szerokość, interlinia…' + (on ? ' <b title="Ustawiono własny wygląd">●</b>' : ''); }
   function readSp(el) { if (el.type === 'checkbox') return el.checked; if (el.getAttribute('data-num')) return el.value === '' ? '' : Number(el.value); return el.value; }
   D.addEventListener('click', function (e) {
     if (!root || !root.contains(e.target)) return;
@@ -213,8 +213,152 @@
       '<small class="cmsp-hint">Kliknij najważniejsze miejsce na zdjęciu (np. twarz). Przy wypełnianiu kadru zdjęcie zostanie przycięte tak, aby ten punkt został w środku.</small>' +
       '<label class="cmsp-sub">Dopasowanie do kadru</label><select data-p="' + esc(f.p + 'Fit') + '" data-hp="' + esc(hp) + '"><option value="cover"' + (ft === 'cover' ? ' selected' : '') + '>Wypełnij kadr (przycięcie wg punktu centralnego)</option><option value="contain"' + (ft === 'contain' ? ' selected' : '') + '>Pokaż całe zdjęcie (bez przycinania)</option></select></div>';
   }
+  function richOk(f, hp) { return (f.t === 'area' || !f.t || f.t === 'text') && !f.nosty && !f.pattern && !/^firma\./.test(f.p) && hasF(hp); }
+  /* ---------- edytor wizualny tekstu (pasek nad polem jak w WordPressie): HTML z białej listy, zapisywany w tym samym polu ---------- */
+  var IC = {
+    link: 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z',
+    unlink: 'M17 7h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1 0 1.43-.98 2.63-2.31 2.98l1.46 1.46C20.88 15.61 22 13.95 22 12c0-2.76-2.24-5-5-5zm-1 4h-2.19l2 2H16v-2zM2 4.27l3.11 3.11C3.29 8.12 2 9.91 2 12c0 2.76 2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1 0-1.59 1.21-2.9 2.76-3.07L8.73 11H8v2h2.73L13 15.27V17h1.73l4.01 4L20 19.74 3.27 3 2 4.27z',
+    al: 'M15 15H3v2h12v-2zm0-8H3v2h12V7zM3 13h18v-2H3v2zm0 8h18v-2H3v2zM3 3v2h18V3H3z', ac: 'M7 15v2h10v-2H7zm-4 6h18v-2H3v2zm0-8h18v-2H3v2zm4-6v2h10V7H7zM3 3v2h18V3H3z',
+    ar: 'M3 21h18v-2H3v2zm6-4h12v-2H9v2zm-6-4h18v-2H3v2zm6-4h12V7H9v2zM3 3v2h18V3H3z', aj: 'M3 21h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18V7H3v2zm0-6v2h18V3H3z',
+    ul: 'M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z',
+    ol: 'M2 17h2v.5H3v1h1v.5H2v1h3v-4H2v1zm1-9h1V4H2v1h1v3zm-1 3h1.8L2 13.1v.9h3v-1H3.2L5 10.9V10H2v1zm5-6v2h14V5H7zm0 14h14v-2H7v2zm0-6h14v-2H7v2z',
+    qt: 'M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z', in: 'M3 21h18v-2H3v2zM3 8v8l4-4-4-4zm8 9h10v-2H11v2zM3 3v2h18V3H3zm8 6h10V7H11v2zm0 4h10v-2H11v2z',
+    out: 'M11 17h10v-2H11v2zm-8-5l4 4V8l-4 4zm0 9h18v-2H3v2zM3 3v2h18V3H3zm8 6h10V7H11v2zm0 4h10v-2H11v2z',
+    clr: 'M3.27 5L2 6.27l6.97 6.97L6.5 19h3l1.57-3.66L16.73 21 18 19.73 3.55 5.27 3.27 5zM6 5v.18L8.82 8h2.4l-.72 1.68 2.1 2.1L14.21 8H20V5H6z',
+    pst: 'M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z',
+    un: 'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
+    re: 'M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z', hr: 'M4 11h16v2H4z'
+  };
+  function ic(n) { return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="' + IC[n] + '"/></svg>'; }
+  var RT_COL = ['#161616', '#5C5B58', '#8F8E8A', '#FFFFFF', '#7A3B2E', '#B08968', '#6B705C', '#3D405B', '#9C2F2F', '#2F6B4F'];
+  var RT_CH = ['€', '©', '®', '™', '§', '—', '–', '…', '„', '”', '«', '»', '°', '½', '¼', '±', '×', '→', '♥', '✓', '★', '•', '’', '№'];
+  var RT_SZ = [10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 60];
+  function rtb(cmd, icn, title, extra) { return '<button type="button" class="cmsp-rb" data-cmd="' + cmd + '" title="' + title + '" aria-label="' + title + '"' + (extra || '') + '>' + icn + '</button>'; }
+  function rtToolbar(inl, id) {
+    var fonts = [['', 'Czcionka']].concat(NPR.FONT_LBL.map(function (x) { return [x[0], x[1].replace(/\s*\(.*$/, '')]; }));
+    var r1 = '', r2 = '';
+    if (!inl) r1 += '<select class="cmsp-rs" data-cmd="block" aria-label="Styl akapitu"><option value="p">Akapit</option><option value="h2">Nagłówek 2</option><option value="h3">Nagłówek 3</option><option value="h4">Nagłówek 4</option><option value="blockquote">Cytat</option></select>';
+    r1 += rtb('bold', '<b>B</b>', 'Pogrubienie (Ctrl+B)') + rtb('italic', '<i>I</i>', 'Kursywa (Ctrl+I)') + rtb('underline', '<u>U</u>', 'Podkreślenie (Ctrl+U)') + rtb('strikeThrough', '<s>S</s>', 'Przekreślenie');
+    if (!inl) r1 += '<span class="cmsp-rsp"></span>' + rtb('quote', ic('qt'), 'Cytat') + rtb('insertUnorderedList', ic('ul'), 'Lista punktowana') + rtb('insertOrderedList', ic('ol'), 'Lista numerowana') + '<span class="cmsp-rsp"></span>' + rtb('justifyLeft', ic('al'), 'Do lewej') + rtb('justifyCenter', ic('ac'), 'Na środek') + rtb('justifyRight', ic('ar'), 'Do prawej') + rtb('justifyFull', ic('aj'), 'Wyjustuj');
+    r1 += '<span class="cmsp-rsp"></span>' + rtb('link', ic('link'), 'Wstaw link') + rtb('unlink', ic('unlink'), 'Usuń link');
+    r2 += '<select class="cmsp-rs" data-cmd="font" aria-label="Czcionka">' + fonts.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
+      '<select class="cmsp-rs cmsp-rss" data-cmd="size" aria-label="Rozmiar liter"><option value="">Rozmiar</option>' + RT_SZ.map(function (n) { return '<option value="' + n + '">' + n + ' pt</option>'; }).join('') + '</select>';
+    if (!inl) r2 += rtb('outdent', ic('out'), 'Zmniejsz wcięcie') + rtb('indent', ic('in'), 'Zwiększ wcięcie');
+    r2 += rtb('plain', ic('pst'), 'Wklej jako zwykły tekst') + rtb('clear', ic('clr'), 'Wyczyść formatowanie') + rtb('chars', '<b>Ω</b>', 'Znaki specjalne') + (inl ? '' : rtb('insertHorizontalRule', ic('hr'), 'Linia pozioma')) +
+      rtb('color', '<b class="cmsp-rcol">A</b><span class="cmsp-rcar">▾</span>', 'Kolor tekstu') + '<span class="cmsp-rsp"></span>' + rtb('undo', ic('un'), 'Cofnij (Ctrl+Z)') + rtb('redo', ic('re'), 'Ponów (Ctrl+Y)');
+    return '<div class="cmsp-rtb" role="toolbar" aria-label="Formatowanie tekstu"><div class="cmsp-rr">' + r1 + '</div><div class="cmsp-rr">' + r2 + '</div></div>' +
+      '<div class="cmsp-rtl" hidden><input type="text" class="cmsp-rli" placeholder="https://… albo /kontakt/" aria-label="Adres linku"><button type="button" class="cmsp-b2" data-cmd="linkok">Wstaw</button><button type="button" class="cmsp-b2" data-cmd="linkno">Anuluj</button></div>' +
+      '<div class="cmsp-pop" data-pop="color" hidden>' + RT_COL.map(function (c) { return '<button type="button" class="cmsp-sw" data-col="' + c + '" style="background:' + c + '" aria-label="Kolor ' + c + '"></button>'; }).join('') + '<label class="cmsp-sw cmsp-swc" title="Własny kolor">+<input type="color" data-col-in value="#161616"></label></div>' +
+      '<div class="cmsp-pop cmsp-popc" data-pop="chars" hidden>' + RT_CH.map(function (c) { return '<button type="button" data-ch="' + c + '">' + c + '</button>'; }).join('') + '</div>';
+  }
+  function rtHtml(v, inl) {
+    var h;
+    if (NPR.isRich(v)) h = NPR.sanitizeRich(v, inl);
+    else if (inl) h = NPR.sanitizeRich(NPR.plain(v), true);
+    else h = NPR.sanitizeRich(NPR.fmt(v || '').replace(/<p class="np-gap"[^>]*><\/p>/g, ''), false);
+    return !inl && !h ? '<p><br></p>' : h;
+  }
+  function richFld(f, obj, pre) {
+    var id = 'cmsp-f' + (++UID), v = get(obj, f.p), hp = (pre || '') + f.p, inl = f.t !== 'area';
+    return '<div class="cmsp-fld cmsp-rtf"><span class="cmsp-lab" id="' + id + 'l">' + esc(f.l) + (f.req ? ' <span aria-hidden="true">*</span>' : '') + '</span><div class="cmsp-rte" data-inl="' + (inl ? 1 : 0) + '">' + rtToolbar(inl) +
+      '<div class="cmsp-rta' + (inl ? ' cmsp-rta1' : '') + '" id="' + id + '" contenteditable="true" role="textbox" aria-multiline="' + (!inl) + '" aria-labelledby="' + id + 'l" data-pp="' + esc(f.p) + '" data-hp="' + esc(hp) + '" style="min-height:' + (inl ? 2.7 : Math.max(5, (f.rows || 4) * 1.55)) + 'rem">' + rtHtml(v, inl) + '</div>' +
+      '<input type="hidden" data-p="' + esc(f.p) + '" data-hp="' + esc(hp) + '" value="' + esc(v == null ? '' : v) + '"></div>' + (f.hint && !/^Formatowanie:/.test(f.hint) ? '<small class="cmsp-hint">' + esc(f.hint) + '</small>' : '') + '</div>';
+  }
+  function rtSync(ed) {
+    var wrap = ed.closest('.cmsp-rte'), hid = $('input[type=hidden]', wrap), inl = wrap.getAttribute('data-inl') === '1';
+    if (!inl && [].some.call(ed.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })) { try { D.execCommand('formatBlock', false, 'p'); } catch (e) {} }
+    rtFonts(ed);
+    var html = ed.innerHTML, empty = !ed.textContent.replace(/​/g, '').trim() && !/<(hr|li)\b/i.test(html);
+    var val = empty ? '' : NPR.sanitizeRich(html, inl); if (inl) val = val.replace(/(<br>)+$/, '');
+    if (hid.value === val) return; hid.value = val; hid.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function rtFonts(ed) {   // <font size=7> z execCommand → <span style=…>
+    var pend = ed._pend || {};
+    [].slice.call(ed.querySelectorAll('font[size="7"]')).forEach(function (f) {
+      var sp = D.createElement('span'); sp.style.setProperty(pend.prop || 'font-size', pend.val || '14pt');
+      while (f.firstChild) sp.appendChild(f.firstChild); f.replaceWith(sp);
+      [].forEach.call(sp.querySelectorAll('span'), function (c) { c.style.removeProperty(pend.prop || 'font-size'); });
+    });
+    [].slice.call(ed.querySelectorAll('span[style*="xxx-large"],span[style*="-webkit-xxx-large"]')).forEach(function (sp) { sp.style.setProperty(pend.prop || 'font-size', pend.val || '14pt'); });
+  }
+  function rtStyle(ed, prop, val) {
+    ed._pend = { prop: prop, val: val }; D.execCommand('styleWithCSS', false, false); D.execCommand('fontSize', false, '7'); rtFonts(ed);
+  }
+  function rtBlocks(ed) {
+    var s = W.getSelection(); if (!s.rangeCount) return []; var r = s.getRangeAt(0);
+    return [].slice.call(ed.querySelectorAll('p,h2,h3,h4,blockquote,li')).filter(function (b) { try { return r.intersectsNode(b) && !b.querySelector('p,h2,h3,h4,blockquote,li'); } catch (e) { return false; } });
+  }
+  function rtRun(btn) {
+    var wrap = btn.closest('.cmsp-rte'), ed = $('.cmsp-rta', wrap), cmd = btn.getAttribute('data-cmd'), val = btn.value;
+    function restore() { ed.focus(); if (ed._r) { var s = W.getSelection(); s.removeAllRanges(); s.addRange(ed._r); } }
+    function pop(n) { $$('.cmsp-pop', wrap).forEach(function (p) { p.hidden = p.getAttribute('data-pop') !== n || !p.hidden; }); }
+    if (cmd === 'color') { pop('color'); return; }
+    if (cmd === 'chars') { pop('chars'); return; }
+    if (cmd === 'link') { ed._r = ed._r || null; var lb = $('.cmsp-rtl', wrap); lb.hidden = false; var li = $('.cmsp-rli', wrap); var cur = W.getSelection().anchorNode; var a = cur && (cur.nodeType === 1 ? cur : cur.parentNode).closest && (cur.nodeType === 1 ? cur : cur.parentNode).closest('a'); li.value = a ? a.getAttribute('href') : ''; li.focus(); return; }
+    if (cmd === 'linkno') { $('.cmsp-rtl', wrap).hidden = true; restore(); return; }
+    if (cmd === 'linkok') {
+      var u = $('.cmsp-rli', wrap).value.trim(); $('.cmsp-rtl', wrap).hidden = true; restore();
+      if (u && !/^(https?:\/\/|\/|mailto:|tel:|#)/i.test(u)) u = /@/.test(u) ? 'mailto:' + u : 'https://' + u;
+      if (u) { var sel = W.getSelection(); if (sel.isCollapsed) D.execCommand('insertHTML', false, '<a href="' + esc(u) + '">' + esc(u) + '</a>'); else D.execCommand('createLink', false, u); }
+      rtSync(ed); return;
+    }
+    if (cmd === 'plain') {
+      restore();
+      if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { restore(); D.execCommand('insertText', false, wrap.getAttribute('data-inl') === '1' ? t.replace(/\s*\n\s*/g, ' ') : t); rtSync(ed); }).catch(function () { toast('Przeglądarka nie dała dostępu do schowka — wklej skrótem Ctrl+Shift+V.'); });
+      else toast('Wklej jako zwykły tekst skrótem Ctrl+Shift+V.');
+      return;
+    }
+    restore();
+    if (cmd === 'block') { D.execCommand('formatBlock', false, '<' + val + '>'); }
+    else if (cmd === 'quote') { var sc = W.getSelection().anchorNode; var el = sc && (sc.nodeType === 1 ? sc : sc.parentNode); D.execCommand('formatBlock', false, el && el.closest && el.closest('blockquote') ? '<p>' : '<blockquote>'); }
+    else if (cmd === 'font') { if (val) rtStyle(ed, 'font-family', NPR.FONTS[val]); btn.value = ''; }
+    else if (cmd === 'size') { if (val) rtStyle(ed, 'font-size', val + 'pt'); btn.value = ''; }
+    else if (cmd === 'indent' || cmd === 'outdent') {
+      rtBlocks(ed).forEach(function (b) { var n = parseFloat(b.style.marginLeft) || 0; n = Math.max(0, Math.min(10, n + (cmd === 'indent' ? 2 : -2))); if (n) b.style.marginLeft = n + 'rem'; else b.style.removeProperty('margin-left'); if (!b.getAttribute('style')) b.removeAttribute('style'); });
+    }
+    else if (cmd === 'clear') {
+      D.execCommand('removeFormat'); D.execCommand('unlink'); var rr = W.getSelection().rangeCount && W.getSelection().getRangeAt(0);
+      [].slice.call(ed.querySelectorAll('span,font,u,b,i,strong,em,s,a')).forEach(function (n) { try { if (!rr || rr.intersectsNode(n)) { while (n.firstChild) n.parentNode.insertBefore(n.firstChild, n); n.remove(); } } catch (e) {} });
+      rtBlocks(ed).forEach(function (b) { b.removeAttribute('style'); });
+    }
+    else { D.execCommand('styleWithCSS', false, false); D.execCommand(cmd, false, null); }
+    rtSync(ed); ed._r = W.getSelection().rangeCount ? W.getSelection().getRangeAt(0).cloneRange() : ed._r;
+  }
+  (function rteEvents() {
+    try { D.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
+    var inRoot = function (e) { return root && root.contains(e.target); };
+    D.addEventListener('selectionchange', function () { var s = W.getSelection(); if (!s.rangeCount) return; var n = s.anchorNode, el = n && (n.nodeType === 1 ? n : n.parentNode), ed = el && el.closest && el.closest('.cmsp-rta'); if (ed) ed._r = s.getRangeAt(0).cloneRange(); });
+    D.addEventListener('mousedown', function (e) { if (!inRoot(e) || !e.target.closest) return; if (e.target.closest('.cmsp-rb,.cmsp-pop button,.cmsp-swc')) { if (!e.target.closest('.cmsp-swc')) e.preventDefault(); } });
+    D.addEventListener('click', function (e) {
+      if (!inRoot(e) || !e.target.closest) return;
+      var b = e.target.closest('.cmsp-rb,[data-cmd="linkok"],[data-cmd="linkno"]'); if (b) { rtRun(b); return; }
+      var c = e.target.closest('[data-col]'), ch = e.target.closest('[data-ch]');
+      if (c || ch) { var wrap = (c || ch).closest('.cmsp-rte'), ed = $('.cmsp-rta', wrap); ed.focus(); if (ed._r) { var s = W.getSelection(); s.removeAllRanges(); s.addRange(ed._r); } if (c) rtStyle(ed, 'color', c.getAttribute('data-col')); else D.execCommand('insertText', false, ch.getAttribute('data-ch')); $$('.cmsp-pop', wrap).forEach(function (p) { p.hidden = true; }); rtSync(ed); }
+    });
+    D.addEventListener('change', function (e) {
+      if (!inRoot(e) || !e.target.closest) return;
+      var sl = e.target.closest('select.cmsp-rs'); if (sl) { rtRun(sl); return; }
+      var ci = e.target.closest('[data-col-in]'); if (ci) { var wrap = ci.closest('.cmsp-rte'), ed = $('.cmsp-rta', wrap); ed.focus(); if (ed._r) { var s = W.getSelection(); s.removeAllRanges(); s.addRange(ed._r); } rtStyle(ed, 'color', ci.value); $$('.cmsp-pop', wrap).forEach(function (p) { p.hidden = true; }); rtSync(ed); }
+    });
+    D.addEventListener('input', function (e) { if (inRoot(e) && e.target.classList && e.target.classList.contains('cmsp-rta')) rtSync(e.target); });
+    D.addEventListener('focusout', function (e) { if (inRoot(e) && e.target.classList && e.target.classList.contains('cmsp-rta')) { var ed = e.target; if (ed.getAttribute('aria-multiline') === 'false') ed.innerHTML = ed.innerHTML.replace(/<br\s*\/?>/g, ' ').trim(); } });
+    D.addEventListener('keydown', function (e) {
+      if (!inRoot(e) || !e.target.classList) return;
+      if (e.target.classList.contains('cmsp-rta') && e.key === 'Enter' && e.target.getAttribute('aria-multiline') === 'false') e.preventDefault();
+      if (e.target.classList.contains('cmsp-rli') && e.key === 'Enter') { e.preventDefault(); rtRun($('[data-cmd="linkok"]', e.target.closest('.cmsp-rte'))); }
+    });
+    D.addEventListener('paste', function (e) {
+      if (!inRoot(e) || !e.target.classList || !e.target.classList.contains('cmsp-rta')) return;
+      e.preventDefault(); var ed = e.target, inl = ed.getAttribute('aria-multiline') === 'false', cd = e.clipboardData, html = cd.getData('text/html'), txt = cd.getData('text/plain');
+      if (html && !inl) D.execCommand('insertHTML', false, NPR.sanitizeRich(html.replace(/[\s\S]*<body[^>]*>|<\/body>[\s\S]*/gi, ''), false));
+      else D.execCommand('insertText', false, inl ? txt.replace(/\s*\n\s*/g, ' ') : txt);
+      rtSync(ed);
+    });
+    D.addEventListener('drop', function (e) { if (inRoot(e) && e.target.closest && e.target.closest('.cmsp-rta') && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
+  })();
+
   function fld(f, rootObj, pre) {
-    var h = fld0(f, rootObj, pre);
+    var h = richOk(f, (pre || '') + f.p) ? richFld(f, rootObj, pre) : fld0(f, rootObj, pre);
     if ((f.t === 'area' || !f.t || f.t === 'text') && !f.nosty) { var hp = (pre || '') + f.p; if (hasF(hp)) h = h.replace(/<\/div>$/, styBtn(hp) + '</div>'); }
     return h;
   }
@@ -362,7 +506,7 @@
     d.innerHTML = '<form class="cmsp-mf" novalidate><h2 id="cmsp-mt">' + (edit ? 'Edytuj: ' : 'Dodaj: ') + esc(L.name) + '</h2>' + L.fields.map(function (f) { return fld(f, draft, pre); }).join('') +
       '<p class="cmsp-merr" role="alert"></p><div class="cmsp-mb"><button type="submit" class="cmsp-b">' + (edit ? 'Zapisz zmiany' : 'Dodaj') + '</button><button type="button" class="cmsp-b2" data-cancel>Anuluj</button>' + (edit ? '<button type="button" class="cmsp-b2 cmsp-danger" data-del>Usuń</button>' : '') + '</div></form>';
     root.appendChild(d); d.show(); root.classList.add('cmsp-drawer');
-    $$('[data-hp]', d).forEach(function (el) { el.setAttribute('data-hp', pre + el.getAttribute('data-p')); });
+    $$('[data-hp]', d).forEach(function (el) { el.setAttribute('data-hp', pre + (el.getAttribute('data-p') || el.getAttribute('data-pp'))); });
     function getSt() { var t = clone(S.st), a = get(t, L.p); if (edit) a[i] = draft; else if (L.newTop) a.unshift(draft); else a.push(draft); return t; }
     S.draft = null;
     var isPost = L.p === 'strony.blog.wpisy';

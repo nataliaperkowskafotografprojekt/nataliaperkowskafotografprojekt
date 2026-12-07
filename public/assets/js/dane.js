@@ -134,7 +134,7 @@
           title: 'Portfolio fotograf Łańcut | Natalia Perkowska Fotografia',
           desc: 'Portfolio sesji dzieci i rodzin, kobiet, par, ciążowych i lifestylowych. Naturalne, ciepłe zdjęcia — fotograf Łańcut, Rzeszów, Przeworsk, Leżajsk.'
         },
-        tlo: { h1: 'Portfolio', wstep: 'Wybierz kategorię i zobacz, jak wyglądają moje sesje.' }
+        tlo: { h1: 'Portfolio', wstep: 'Wybierz kategorię i zobacz, jak wyglądają moje sesje.', szer: 96 }
       },
 
       /* ======================= PORTFOLIO — 5 kategorii (galeria + tekst SEO na końcu) ======================= */
