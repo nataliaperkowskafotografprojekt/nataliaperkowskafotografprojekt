@@ -770,7 +770,7 @@
     root.innerHTML = '<header class="cmsp-top"><div class="cmsp-brand"><img src="' + esc(S.st.firma.logoCiemne) + '" alt="" width="233" height="89"><div><strong id="cmsp-t">' + esc(S.st.firma.nazwa) + '</strong><span>Panel administratora</span></div></div>' +
       '<span class="cmsp-save cmsp-ok" role="status" aria-live="polite"><i class="cmsp-dot"></i><b>Zapisano</b></span><div class="cmsp-ta"><button type="button" class="cmsp-b2" data-act="view">Zobacz stronę</button><button type="button" class="cmsp-b2" data-act="logout">Wyloguj</button></div></header>' +
       (S.demo ? '<div class="cmsp-demo" role="status">Tryb demonstracyjny — zmiany zapisują się tylko na tym komputerze</div>' : '') +
-      '<div class="cmsp-body"><aside class="cmsp-side"><section class="cmsp-pvmini" id="cmsp-pvslot" aria-label="Podgląd strony na żywo" hidden></section><nav class="cmsp-nav" aria-label="Menu panelu">' + navHtml() + '</nav></aside><main class="cmsp-main" id="cmsp-main"></main></div><div class="cmsp-toast" role="status" aria-live="polite"></div>';
+      '<div class="cmsp-body"><aside class="cmsp-side"><nav class="cmsp-nav" aria-label="Menu panelu">' + navHtml() + '</nav></aside><main class="cmsp-main" id="cmsp-main"></main><section class="cmsp-pvmini" id="cmsp-pvslot" aria-label="Podgląd strony na żywo" hidden></section></div><div class="cmsp-toast" role="status" aria-live="polite"></div>';
     D.body.appendChild(root); main = $('#cmsp-main', root);
     // pola stron
     bindFields(main, function () { return S.st; }, function (el) { touched(); if (el.hasAttribute('data-cnt')) return; var b = el.closest('.cmsp-blk'); }, function () { return S.pv; });

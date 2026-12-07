@@ -440,7 +440,7 @@
         (V.img && V.imgOn !== false ? '<div class="np-vch-i">' + imgTag(V.img, V.alt, { ob: V,  df: fi('strony.cennik.vouchery.img'), sizes: '(max-width:760px) 100vw, 40vw' }) + '</div>' : '') + '</div>' +
         ((V.przyklady || []).filter(function (x) { return x.widoczna !== false && x.nazwa; }).length ? '<ul class="np-vcs">' + (V.przyklady || []).map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return o.x.widoczna !== false && o.x.nazwa; }).map(function (o) {
           return '<li class="np-vc"' + rv(o.i + 1) + '><p class="np-vc-k">Voucher podarunkowy</p><h3' + fa('strony.cennik.vouchery.przyklady.' + o.i + '.nazwa') + '>' + plain(o.x.nazwa) + '</h3><p' + fa('strony.cennik.vouchery.przyklady.' + o.i + '.opis') + '>' + plain(o.x.opis) + '</p>' + (o.x.cena ? '<p class="np-vc-p"><span>' + plain(o.x.cena) + '</span></p>' : '') +
-            '<a class="np-btn np-btn-line" href="/kontakt/?temat=' + encodeURIComponent(o.x.nazwa) + '#formularz">' + plain(tx('vouch_btn', 'Zapytaj o voucher')) + '</a></li>'; }).join('') + '</ul>' : '') + '</div></section>';
+            '<a class="np-btn np-btn-line" href="/kontakt/?temat=' + encodeURIComponent(o.x.nazwa) + '#formularz">' + plain(tx('vouch_btn', 'Zapytaj o voucher')) + '</a></li>'; }).join('') + '</ul>' : '') + '</section>';
     }
 
     /* ===== REGULAMIN + FAQ ===== */
@@ -532,7 +532,7 @@
     var foot = '<footer class="np-ftr"><p>© ' + new Date().getFullYear() + ' ' + esc(f.nazwa) + '. ' + plain(f.specjalizacja) + ' · ' + plain(f.miasto) + '. Obszar działania: ' + plain(f.obszar) + '.</p>' +
       '<p class="np-ftr-l"><a href="/polityka-prywatnosci/">Polityka prywatności</a> · <a href="/regulamin/">Regulamin</a>' + (fbOn ? ' · <button type="button" class="np-link" data-cookies>Ustawienia cookies</button>' : '') +
       ' · <button type="button" class="np-link" data-panel>Panel administratora</button></p></footer>' +
-      '<div class="np-credit"><a href="' + esc(safeUrl(d.stopka.autorUrl)) + '" rel="noopener" target="_blank" aria-label="' + esc(d.stopka.autor) + ' — otwiera się w nowej karcie"><span>Strona wykonana przez</span><img src="' + esc(safeUrl(d.stopka.logo || '/assets/img/logo-stronyaiwroclaw.svg')) + '" width="176" height="35" alt="Strony AI Wrocław" loading="lazy" decoding="async"></a></div>';
+      '<div class="np-credit"><a href="' + esc(safeUrl(d.stopka.autorUrl)) + '" rel="noopener" target="_blank" aria-label="' + esc(d.stopka.autor) + ' — otwiera się w nowej karcie"><span>Strona wykonana przez</span><img src="' + esc(safeUrl(d.stopka.logo || '/assets/img/logo-stronyaiwroclaw.png')) + '" width="150" height="26" alt="Strony AI Wrocław" loading="lazy" decoding="async"></a></div>';
     var mbar = '<div class="np-mbar"><a class="np-btn" href="tel:' + esc(f.tel) + '">' + plain(tx('mbar_dzwon', 'Zadzwoń')) + '</a><a class="np-btn np-btn-line" href="/kontakt/#formularz">' + plain(tx('mbar_napisz', 'Napisz')) + '</a></div>';
     var fbev = k === 'cennik' ? 'ViewContent:Cennik' : pf ? 'ViewContent:Portfolio' : '';
     return side + '<div class="np-col"><main id="tresc"' + (fbev ? ' data-fb="' + fbev + '"' : '') + '>' + out + '</main>' + foot + '</div>' + mbar;

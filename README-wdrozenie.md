@@ -28,7 +28,7 @@ Test lokalny: `node narzedzia/dev-serwer.mjs` (atrapa KV w pamięci, hasło test
 
 ## 3. Co gdzie edytować (panel ↔ strona)
 
-Panel: `/#panel` lub kłódka w menu po lewej (na dole). Układ: **po lewej podgląd całej podstrony na żywo** (przełącznik Komputer / Telefon), **po prawej formularz edycji**. Zmiana pola od razu widać w podglądzie; kliknięcie dowolnego tekstu lub zdjęcia w podglądzie otwiera właśnie to pole (albo okno elementu listy: zdjęcie w galerii, opinia, pytanie FAQ, wpis na blogu). Elementy list (zdjęcia slidera i galerii, opinie, pakiety, vouchery, FAQ, wpisy) otwierają się w panelu bocznym przy podglądzie. Każde zdjęcie ma przełącznik widoczności („Pokazuj to zdjęcie na stronie”), a wszystkie napisy na przyciskach i w formularzu są w *Napisy i przyciski*. Na telefonie podgląd jest nad formularzem.
+Panel: `/#panel` lub kłódka w menu po lewej (na dole). Układ: **po lewej menu, pośrodku formularz edycji, po prawej podgląd całej podstrony na żywo** (przełącznik Komputer / Telefon). Zmiana pola od razu widać w podglądzie; kliknięcie dowolnego tekstu lub zdjęcia w podglądzie otwiera właśnie to pole (albo okno elementu listy: zdjęcie w galerii, opinia, pytanie FAQ, wpis na blogu). Elementy list (zdjęcia slidera i galerii, opinie, pakiety, vouchery, FAQ, wpisy) otwierają się w panelu bocznym przy podglądzie. Każde zdjęcie ma przełącznik widoczności („Pokazuj to zdjęcie na stronie”), a wszystkie napisy na przyciskach i w formularzu są w *Napisy i przyciski*. Na telefonie podgląd jest nad formularzem.
 
 | Panel | Strona / sekcja |
 |---|---|
@@ -52,13 +52,14 @@ Menu po lewej jest widoczne na każdej podstronie (od 701 px szerokości stale r
 **Przekierowania ze starych adresów** (`_redirects`): `/oferta/`→`/cennik/`, `/bony/`→`/cennik/#vouchery`, `/faq/`→`/regulamin/#faq`, `/opinie/`→`/#opinie`, `/aktualnosci/`→`/blog/`.
 
 ### Układ panelu (grudzień 2026)
-- **Lewa kolumna:** u góry mini okienko z podglądem całej strony na żywo (przyciski: Komputer/Telefon, Cała/Do szerokości, Powiększ), pod nim wąskie menu zgrupowane tematycznie: Przegląd · Strona główna · Portfolio (z kategoriami) · Oferta · Pozostałe strony · Wygląd strony · SEO i marketing · Firma i konto. Nagłówki grup można zwijać i rozwijać; grupy ustawień są domyślnie zwinięte, a grupa z otwartą podstroną rozwija się sama.
-- **Środek:** edycja treści wybranej podstrony. Edycja pozycji (zdjęcie, wpis, opinia) otwiera się w szufladzie z prawej.
-- Podgląd na „Strona przeglądowa” przestał się trząść (stały rozmiar okna podglądu i stałe miejsce na pasek przewijania).
+- **Lewa kolumna:** wąskie menu zgrupowane tematycznie: Przegląd · Strona główna · Portfolio (z kategoriami) · Oferta · Pozostałe strony · Wygląd strony · SEO i marketing · Firma i konto. Nagłówki grup zwijają się i rozwijają; grupy ustawień są domyślnie zwinięte, a grupa z otwartą podstroną rozwija się sama.
+- **Środek:** edycja treści wybranej podstrony. Edycja pozycji (zdjęcie, wpis, opinia) otwiera się w szufladzie obok podglądu.
+- **Prawa kolumna:** podgląd całej strony na żywo (Komputer/Telefon, Cała/Do szerokości, Powiększ); kliknięcie elementu w podglądzie otwiera jego pole. Na telefonie i wąskim ekranie podgląd jest nad formularzem.
+- Podgląd na „Strona przeglądowa” nie trzęsie się (stały rozmiar okna podglądu i stałe miejsce na pasek przewijania).
 
 ### Stopka — logo Strony AI Wrocław
-- Pod stopką jest granatowy pasek „Strona wykonana przez” z logo, które prowadzi do www.stronyaiwroclaw.pl.
-- ⚠️ Nie mogłem pobrać oryginalnego pliku logo (połączenie z Twoją stroną było blokowane), więc w `public/assets/img/logo-stronyaiwroclaw.svg` jest **zastępczy napis** w Twoich kolorach. Podmień go na oryginał (`https://stronyaiwroclaw.pl/assets/img/logo-pelne-biale.svg`, wersja biała pasuje do ciemnego paska) pod tą samą nazwą pliku albo wpisz inny adres w panelu: Firma i konto → Dane firmy → „Stopka: adres logo autora”.
+- Pod stopką każdej podstrony jest granatowy pasek „Strona wykonana przez” z Twoim logo (`public/assets/img/logo-stronyaiwroclaw.png`, białe na przezroczystym tle, wycięte z grafiki z facebooka), z linkiem do www.stronyaiwroclaw.pl. Inny plik lub adres logo ustawisz w panelu: Firma i konto → Dane firmy → „Stopka: adres logo autora”.
+- Naprawiono błąd w Cenniku (zbędny znacznik zamykający w sekcji voucherów odcinał stopkę od reszty strony i znikała ona przy przejściach między podstronami).
 
 ## 4. Uwagi projektowe (zmiany względem briefu)
 

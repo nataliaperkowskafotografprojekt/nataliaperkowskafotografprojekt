@@ -78,7 +78,7 @@
       faq_cta: 'Nie znalazłaś odpowiedzi? Zapytaj mnie', blog_czytaj: 'Czytaj dalej', blog_wszystkie: '← Wszystkie wpisy', blog_cta: 'Zapytaj o termin sesji', blog_wiecej: 'Więcej wpisów',
       f_imie: 'Imię', f_nazwisko: 'Nazwisko', f_email: 'E-mail', f_wiadomosc: 'Wiadomość', f_wyslij: 'Wyślij', mbar_dzwon: 'Zadzwoń', mbar_napisz: 'Napisz', menu_label: 'Menu'
     },
-    stopka: { haslo: 'Każda chwila ma swoje piękno.', autor: 'Strona wykonana przez Strony AI Wrocław (www.stronyaiwroclaw.pl)', autorUrl: 'https://www.stronyaiwroclaw.pl', logo: '/assets/img/logo-stronyaiwroclaw.svg' },
+    stopka: { haslo: 'Każda chwila ma swoje piękno.', autor: 'Strona wykonana przez Strony AI Wrocław (www.stronyaiwroclaw.pl)', autorUrl: 'https://www.stronyaiwroclaw.pl', logo: '/assets/img/logo-stronyaiwroclaw.png' },
 
     /* ---------- Pakiety (Cennik): jedna linia tekstu = jeden wiersz karty; **pogrubienie**; pusta linia = odstęp ---------- */
     pakiety: [
