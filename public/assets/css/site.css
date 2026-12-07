@@ -263,8 +263,8 @@ h2.np-ttl{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:.18em}
 .np-pf-over .np-tiles{grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.8rem}
 @media(max-width:620px){.np-pf-over{width:100%!important}.np-pf-over .np-tiles{grid-template-columns:repeat(2,1fr)}}
 
-.np-credit{background:#0f2544;padding:.7rem clamp(1.25rem,5vw,4rem);text-align:center}
-.np-credit a{display:inline-flex;align-items:center;justify-content:center;gap:.9rem;flex-wrap:wrap;color:#d9e1ee;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;min-height:44px}
+.np-credit{background:#2E2E2C;padding:.3rem clamp(1.25rem,5vw,4rem);text-align:center}
+.np-credit a{display:inline-flex;align-items:center;justify-content:center;gap:.9rem;flex-wrap:wrap;color:#d2d1cd;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;min-height:32px}
 .np-credit a:hover img,.np-credit a:focus-visible img{opacity:.85}
-.np-credit a:focus-visible{outline:2px solid #ffb84d;outline-offset:4px}
-.np-credit img{height:26px;width:auto;max-width:100%;display:block}
+.np-credit a:focus-visible{outline:2px solid #F5F4F1;outline-offset:4px}
+.np-credit img{height:22px;width:auto;max-width:100%;display:block}

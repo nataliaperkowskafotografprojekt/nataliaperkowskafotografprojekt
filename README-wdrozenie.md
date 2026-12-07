@@ -58,7 +58,7 @@ Menu po lewej jest widoczne na każdej podstronie (od 701 px szerokości stale r
 - Podgląd na „Strona przeglądowa” nie trzęsie się (stały rozmiar okna podglądu i stałe miejsce na pasek przewijania).
 
 ### Stopka — logo Strony AI Wrocław
-- Pod stopką każdej podstrony jest granatowy pasek „Strona wykonana przez” z Twoim logo (`public/assets/img/logo-stronyaiwroclaw.png`, białe na przezroczystym tle, wycięte z grafiki z facebooka), z linkiem do www.stronyaiwroclaw.pl. Inny plik lub adres logo ustawisz w panelu: Firma i konto → Dane firmy → „Stopka: adres logo autora”.
+- Pod stopką każdej podstrony jest grafitowy pasek „Strona wykonana przez” z Twoim logo (`public/assets/img/logo-stronyaiwroclaw.png`, białe na przezroczystym tle, wycięte z grafiki z facebooka), z linkiem do www.stronyaiwroclaw.pl. Inny plik lub adres logo ustawisz w panelu: Firma i konto → Dane firmy → „Stopka: adres logo autora”.
 - Naprawiono błąd w Cenniku (zbędny znacznik zamykający w sekcji voucherów odcinał stopkę od reszty strony i znikała ona przy przejściach między podstronami).
 
 ## 4. Uwagi projektowe (zmiany względem briefu)
