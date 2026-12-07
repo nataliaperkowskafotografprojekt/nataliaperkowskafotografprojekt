@@ -125,12 +125,7 @@
 .cmsp-warn{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#ffe9a8;color:#4a3800;border:1px solid #d9b44a;border-radius:12px;padding:.8rem 1rem;margin-bottom:1.25rem}
 
 /* ===== układ dzielony: podgląd na żywo po lewej, edycja po prawej ===== */
-.cmsp-main.cmsp-split{display:flex;max-width:none;padding:0;overflow:hidden;gap:0}
-.cmsp-main:not(.cmsp-split){padding:0;overflow:hidden;max-width:none;display:flex}
 .cmsp-edcol{flex:1;min-width:0;overflow:auto;padding:1.5rem clamp(1rem,2vw,2rem) 4rem}
-.cmsp-main:not(.cmsp-split) .cmsp-edcol{max-width:1100px}
-.cmsp-split .cmsp-edcol{flex:0 0 min(460px,38%);border-left:1px solid #D2D1CD;background:#fff}
-.cmsp-pvcol{flex:1;min-width:0;display:flex;flex-direction:column;background:#E7E6E3}
 .cmsp-pvbar{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;border-bottom:1px solid #D2D1CD;background:#F5F4F1;flex-wrap:wrap}
 .cmsp-pvbar strong{font-size:.9rem}.cmsp-pvbar span{flex:1;font-size:.8rem;color:#5C5B58;min-width:8rem}
 .cmsp-pvbar [aria-pressed=true]{background:#161616;color:#fff;border-color:#161616}
@@ -140,12 +135,6 @@
 /* szuflada edycji elementu */
 .cmsp-mdl{position:fixed;inset:auto 0 0 auto;top:var(--cmsp-top,67px);right:0;left:auto;bottom:0;margin:0;width:min(460px,38vw);max-height:none;height:auto;border:0;border-left:1px solid #D2D1CD;border-radius:0;padding:0;box-shadow:-8px 0 30px rgba(0,0,0,.18);overflow:auto;background:#fff;z-index:5}
 .cmsp-mdl .cmsp-mf{display:block;padding:1.25rem 1.25rem 2rem}
-@media (max-width:1000px){
-  .cmsp-main.cmsp-split{flex-direction:column;overflow:auto}
-  .cmsp-split .cmsp-pvcol{flex:0 0 46vh;min-height:300px;position:sticky;top:0;z-index:2}
-  .cmsp-split .cmsp-edcol{flex:1 0 auto;border-left:0;overflow:visible}
-  .cmsp-mdl{top:auto;width:100vw;height:62vh;border-left:0;border-top:1px solid #D2D1CD}
-}
 .cmsp-rt .cmsp-bd{display:inline-block;width:auto}
 .cmsp-focus{margin-top:.8rem;padding:.8rem;background:#F5F4F1;border:1px solid #D2D1CD;border-radius:10px}
 .cmsp-fbox{position:relative;display:inline-block;max-width:100%;margin:.4rem 0;cursor:crosshair;touch-action:none;line-height:0;user-select:none}
@@ -167,16 +156,7 @@
 .cmsp-pvbox{overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:.6rem}
 .cmsp-pvw{position:relative;flex:0 0 auto;margin:0 auto;background:#F5F4F1;box-shadow:0 2px 14px rgba(0,0,0,.18)}
 .cmsp-pvbox .cmsp-if{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#F5F4F1;box-shadow:none}
-.cmsp-pvbar .cmsp-sep{width:1px;height:1.4rem;background:#D2D1CD}
-.cmsp-pvbar{padding:.5rem .8rem}.cmsp-pvbar .cmsp-b2{padding:.35rem .7rem;font-size:.8rem}
-.cmsp-nav-off .cmsp-nav{display:none}
-.cmsp-split .cmsp-edcol{flex:0 0 clamp(460px,36vw,640px)}
-.cmsp-split .cmsp-edcol>*{max-width:600px;margin-left:auto;margin-right:auto}
 .cmsp-mdl{width:clamp(460px,36vw,640px)}
-.cmsp-pvbar .cmsp-sep{flex:0 0 1px;min-width:1px}
-.cmsp-pvbar>span:not(.cmsp-sep){flex:1 1 100%;order:5;font-size:.76rem}
-@media(min-width:1700px){.cmsp-pvbar>span:not(.cmsp-sep){flex:1;order:0}}
-
 /* ===== edytor wizualny (pasek jak w WordPressie) ===== */
 .cmsp-rte{position:relative;border:1px solid #c3c4c7;border-radius:6px;background:#fff}
 .cmsp-rtb{background:#f6f7f7;border-bottom:1px solid #dcdcde;padding:.3rem .4rem;border-radius:6px 6px 0 0}
@@ -201,3 +181,52 @@
 .cmsp-popc button{width:32px;height:32px;border:1px solid #dcdcde;background:#fff;border-radius:4px;font-size:16px;cursor:pointer}.cmsp-popc button:hover{background:#f0f0f1}
 .cmsp-rtb{position:sticky;top:0;z-index:4}
 .cmsp-rs{min-width:6rem;max-width:8rem}.cmsp-rss{min-width:4.8rem;max-width:5.2rem}.cmsp-rb{min-width:30px;height:32px}.cmsp-rr{gap:.1rem}
+
+/* ===== układ: lewa kolumna = mini podgląd + wąskie menu, środek = edycja ===== */
+.cmsp-body{flex:1;display:flex;min-height:0}
+.cmsp-side{flex:0 0 220px;width:220px;display:flex;flex-direction:column;min-height:0;background:#E7E6E3;border-right:1px solid #D2D1CD}
+.cmsp-pvmini{flex:0 0 auto;height:clamp(210px,38vh,380px);display:flex;flex-direction:column;background:#d6d3cd;border-bottom:1px solid #C3C0BA;min-height:0}
+.cmsp-pvmini[hidden]{display:none}
+.cmsp-pvbar{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .3rem;padding:.35rem .4rem;background:#F5F4F1;border-bottom:1px solid #D2D1CD}
+.cmsp-pvbar strong{font-size:.76rem;margin-right:auto}
+.cmsp-pvbar .cmsp-hint{display:none;flex:1 1 100%;font-size:.78rem;color:#5C5B58}
+.cmsp-seg{display:inline-flex;gap:0}
+.cmsp-pvbar .cmsp-b2{min-height:26px;padding:.15rem .5rem;font-size:.7rem;border-radius:6px}
+.cmsp-seg .cmsp-b2{border-radius:0}.cmsp-seg .cmsp-b2:first-child{border-radius:6px 0 0 6px}.cmsp-seg .cmsp-b2:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+.cmsp-pvbar [aria-pressed=true]{background:#161616;color:#fff;border-color:#161616}
+.cmsp-pvbox{flex:1 1 auto;min-height:0;overflow:auto;scrollbar-gutter:stable;padding:.4rem;display:flex;justify-content:center;align-items:flex-start;position:relative}
+.cmsp-pvbox.cmsp-pv-fit{overflow:hidden}
+.cmsp-pvw{flex:0 0 auto;margin:0 auto}
+.cmsp-nav{flex:1 1 auto;width:auto;min-height:0;overflow:auto;padding:.2rem .35rem .8rem}
+.cmsp-ng h2{margin:.6rem .4rem .15rem;font-size:.64rem}
+.cmsp-nav button{min-height:30px;padding:.2rem .5rem;font-size:.83rem;line-height:1.2;border-radius:6px}
+.cmsp-n{min-width:1.25rem;padding:0 .35rem;font-size:.68rem}
+.cmsp-main{flex:1;min-width:0;display:flex;justify-content:center;overflow:hidden;padding:0;max-width:none}
+.cmsp-edcol{flex:1 1 auto;min-width:0;max-width:980px;overflow:auto;padding:1.4rem clamp(1rem,2.4vw,2.2rem) 4rem}
+.cmsp-ov:has(.cmsp-mdl[open]) .cmsp-main{padding-right:clamp(420px,34vw,560px)}
+.cmsp-mdl{width:clamp(420px,34vw,560px)}
+.cmsp-pv-big .cmsp-pvmini{position:fixed;z-index:60;left:max(1vw,8px);top:4vh;width:min(1000px,calc(100vw - 16px));height:92vh;border-radius:12px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.5),0 20px 60px rgba(0,0,0,.4)}
+.cmsp-pv-big .cmsp-pvbar .cmsp-hint{display:block;order:9}
+.cmsp-pv-big .cmsp-pvbar .cmsp-b2{min-height:34px;font-size:.82rem}
+@media (max-width:1000px){
+  .cmsp-body{flex-direction:column}
+  .cmsp-side{display:contents}
+  .cmsp-pvmini{order:0;height:34vh;min-height:190px}
+  .cmsp-main{order:1;overflow:auto}
+  .cmsp-edcol{max-width:none;overflow:visible}
+  .cmsp-nav{order:2;flex:0 0 auto;width:100%;display:flex;overflow-x:auto;padding:.3rem;gap:.2rem;border-top:1px solid #D2D1CD;background:#E7E6E3}
+  .cmsp-ng{display:flex;gap:.2rem}.cmsp-ng h2{display:none}
+  .cmsp-nav button{width:auto;white-space:nowrap;flex:none}
+  .cmsp-ov:has(.cmsp-mdl[open]) .cmsp-main{padding-right:0}
+  .cmsp-mdl{top:auto;width:100vw;height:62vh;border-left:0;border-top:1px solid #D2D1CD}
+}
+
+/* menu: zwijane grupy */
+.cmsp-ng h2{margin:.35rem 0 0;font-size:inherit;font-weight:inherit;letter-spacing:0}
+.cmsp-nav button.cmsp-nh{min-height:26px;padding:.15rem .4rem;font:700 .64rem/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:#4a4946;margin-top:.25rem}
+.cmsp-nh i{font-style:normal;font-size:.9rem;font-weight:400;letter-spacing:0}
+.cmsp-nl[hidden]{display:none}
+.cmsp-nav button:not(.cmsp-nh){min-height:28px;padding:.15rem .5rem .15rem .75rem;font-size:.82rem}
+.cmsp-side{flex-basis:232px;width:232px}
+.cmsp-pvmini{height:clamp(200px,34vh,340px)}
+@media (max-width:1000px){.cmsp-ng{display:flex;gap:.2rem;align-items:center}.cmsp-ng h2{display:none}.cmsp-nl{display:flex;gap:.2rem}.cmsp-nl[hidden]{display:flex}}
