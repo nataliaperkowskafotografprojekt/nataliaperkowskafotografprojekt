@@ -152,3 +152,27 @@
 .cmsp-fbox img{max-width:100%;max-height:240px;width:auto;height:auto;display:block;border-radius:4px}
 .cmsp-fdot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #ff4d00,0 2px 8px rgba(0,0,0,.45);background:rgba(255,77,0,.35);pointer-events:none}
 .cmsp-focus select{width:100%}
+.cmsp-sbar{margin-top:.5rem}
+.cmsp-sbtn{font:600 .78rem/1 inherit;background:#F5F4F1;border:1px solid #D2D1CD;border-radius:999px;padding:.45rem .8rem;cursor:pointer;color:#161616}
+.cmsp-sbtn[aria-expanded=true]{background:#161616;color:#fff;border-color:#161616}.cmsp-sbtn b{color:#ff4d00}
+.cmsp-sty{margin-top:.6rem;padding:.8rem;background:#F5F4F1;border:1px solid #D2D1CD;border-radius:10px}
+.cmsp-sg{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .8rem;margin-bottom:.8rem}
+.cmsp-sf label{display:block;font-size:.76rem;font-weight:600;margin-bottom:.25rem}
+.cmsp-sf select,.cmsp-sf input[type=number]{width:100%;min-height:38px}
+.cmsp-sfw{grid-column:1/-1}.cmsp-sfw input{width:100%}.cmsp-sc{display:flex;gap:.5rem;align-items:center}
+.cmsp-sck{display:flex!important;gap:.5rem;align-items:center;font-weight:500!important;margin-top:1.3rem}
+@media(max-width:520px){.cmsp-sg{grid-template-columns:1fr}}
+
+/* ===== podgląd całej strony po lewej, edycja pośrodku ===== */
+.cmsp-pvbox{overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:.6rem}
+.cmsp-pvw{position:relative;flex:0 0 auto;margin:0 auto;background:#F5F4F1;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.cmsp-pvbox .cmsp-if{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#F5F4F1;box-shadow:none}
+.cmsp-pvbar .cmsp-sep{width:1px;height:1.4rem;background:#D2D1CD}
+.cmsp-pvbar{padding:.5rem .8rem}.cmsp-pvbar .cmsp-b2{padding:.35rem .7rem;font-size:.8rem}
+.cmsp-nav-off .cmsp-nav{display:none}
+.cmsp-split .cmsp-edcol{flex:0 0 clamp(460px,36vw,640px)}
+.cmsp-split .cmsp-edcol>*{max-width:600px;margin-left:auto;margin-right:auto}
+.cmsp-mdl{width:clamp(460px,36vw,640px)}
+.cmsp-pvbar .cmsp-sep{flex:0 0 1px;min-width:1px}
+.cmsp-pvbar>span:not(.cmsp-sep){flex:1 1 100%;order:5;font-size:.76rem}
+@media(min-width:1700px){.cmsp-pvbar>span:not(.cmsp-sep){flex:1;order:0}}

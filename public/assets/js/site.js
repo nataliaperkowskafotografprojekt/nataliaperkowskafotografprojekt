@@ -303,6 +303,7 @@
     function meta(doc) {
       D.title = doc.title;
       [['meta[name="description"]', 'content'], ['meta[name="robots"]', 'content'], ['link[rel="canonical"]', 'href']].forEach(function (x) { var a = $(x[0]), b = doc.querySelector(x[0]); if (a && b) a.setAttribute(x[1], b.getAttribute(x[1])); });
+      var th = $('#np-theme'), nt = doc.getElementById('np-theme'); if (th && nt && th.textContent !== nt.textContent) th.textContent = nt.textContent;
       var ld = $('#np-ld'), nl = doc.getElementById('np-ld'); if (ld && nl) ld.textContent = nl.textContent;
       D.body.className = D.body.className.replace(/np-p-[\w-]+/, (doc.body.className.match(/np-p-[\w-]+/) || [''])[0]);
     }

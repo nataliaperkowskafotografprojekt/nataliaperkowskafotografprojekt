@@ -48,12 +48,71 @@
     return p.then(function () { S.saving = false; S.dirty = false; indicate('ok'); if (S.pending) { S.pending = false; return save(); } })
       .catch(function (e) { S.saving = false; if (e && e.name === 'AbortError') e = { msg: 'Serwer chwilowo nie odpowiada — spróbuj ponownie.' }; indicate('err', e); throw e; });
   }
+  /* ---------- wygląd tekstu: czcionka, wielkość, interlinia, kolor, szerokość — dla każdego tekstu na stronie ---------- */
+  function collectF() {
+    var set = {}, st = S.st;
+    function add(h) { (h.match(/data-f="[^"]+"/g) || []).forEach(function (m) { set[m.slice(8, -1)] = 1; }); }
+    try {
+      NPR.PAGES.filter(function (p) { return !NPR.isPf(p.k); }).concat(NPR.pfAll(st).map(function (k) { return NPR.pfPage(k, st); })).forEach(function (p) { add(NPR.renderBody(st, p.k, { preview: true })); });
+      (st.strony.blog.wpisy || []).forEach(function (w, i) { add(NPR.renderBody(st, 'blog-post', { preview: true, post: w, postPath: 'strony.blog.wpisy.' + i + '.' })); });
+    } catch (e) {}
+    return set;
+  }
+  function hasF(path) { var f = S.fpaths || (S.fpaths = collectF()); return !!(f[path] || f[path.replace(/\.\d+\./, '.0.')]); }
+  function styHas(enc) { var t = (S.st.styl || {})[enc]; return !!(t && Object.keys(t).length); }
+  function styBtn(hp) {
+    var enc = NPR.encStyl(hp);
+    return '<div class="cmsp-sbar"><button type="button" class="cmsp-sbtn" data-sty="' + esc(enc) + '" aria-expanded="false">Aa Wygląd tekstu' + (styHas(enc) ? ' <b title="Ustawiono własny wygląd">●</b>' : '') + '</button><div class="cmsp-sty" data-enc="' + esc(enc) + '" hidden></div></div>';
+  }
+  function styHtml(enc) {
+    var t = ((S.st.styl || {})[enc]) || {}, id = 'sty' + (++UID);
+    function sel(k, l, o) { return '<div class="cmsp-sf"><label for="' + id + k + '">' + l + '</label><select id="' + id + k + '" data-sp="' + k + '"' + (k === 'fw' ? ' data-num="1"' : '') + '>' + o.map(function (x) { return '<option value="' + x[0] + '"' + (String(x[0]) === String(t[k] == null ? '' : t[k]) ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></div>'; }
+    function num(k, l, min, max, step, ph) { return '<div class="cmsp-sf"><label for="' + id + k + '">' + l + '</label><input id="' + id + k + '" type="number" data-sp="' + k + '" data-num="1" min="' + min + '" max="' + max + '" step="' + step + '" placeholder="' + ph + '" value="' + (t[k] == null ? '' : t[k]) + '"></div>'; }
+    var w = t.w || 100;
+    return '<div class="cmsp-sg">' +
+      sel('ff', 'Czcionka', [['', 'Domyślna dla tego miejsca']].concat(NPR.FONT_LBL)) +
+      num('fs', 'Wielkość liter (rem; 1 ≈ 16 px)', 0.6, 9, 0.1, 'domyślna') + num('lh', 'Interlinia (np. 1,4)', 0.8, 3.5, 0.05, 'domyślna') + num('ls', 'Odstęp między literami (em)', -0.1, 1, 0.01, 'domyślny') +
+      sel('fw', 'Grubość pisma', [['', 'Domyślna'], [300, 'Cienka'], [400, 'Zwykła'], [500, 'Średnia'], [600, 'Półgruba'], [700, 'Pogrubiona']]) +
+      sel('tt', 'Wielkość liter', [['', 'Domyślnie'], ['uppercase', 'WIELKIE LITERY'], ['capitalize', 'Każdy Wyraz Wielką'], ['none', 'zwykłe, małe litery']]) +
+      sel('al', 'Wyrównanie tekstu', [['', 'Domyślne'], ['left', 'Do lewej'], ['center', 'Na środku'], ['right', 'Do prawej'], ['justify', 'Wyjustowane']]) +
+      '<div class="cmsp-sf"><label for="' + id + 'c">Kolor tekstu</label><span class="cmsp-sc"><input id="' + id + 'c" type="color" data-sp="c" value="' + (/^#[0-9a-fA-F]{6}$/.test(t.c) ? t.c : '#161616') + '"><button type="button" class="cmsp-b2" data-sprst="c">Domyślny</button></span></div>' +
+      '<div class="cmsp-sf"><label class="cmsp-sck"><input type="checkbox" data-sp="it"' + (t.it ? ' checked' : '') + '> Pochylenie (kursywa)</label></div>' +
+      '<div class="cmsp-sf cmsp-sfw"><label for="' + id + 'w">Szerokość bloku tekstu: <output>' + (w >= 100 ? 'pełna' : w + '%') + '</output></label><input id="' + id + 'w" type="range" min="20" max="100" step="5" data-sp="w" data-num="1" value="' + w + '"></div>' +
+      sel('bl', 'Położenie węższego bloku', [['', 'Domyślne (do lewej)'], ['left', 'Do lewej'], ['center', 'Na środku'], ['right', 'Do prawej']]) +
+      '</div><button type="button" class="cmsp-b2" data-sprst="*">Przywróć domyślny wygląd tego tekstu</button>';
+  }
+  function setStyl(enc, prop, val) {
+    [S.st, S.draft].forEach(function (st) {
+      if (!st) return; st.styl = st.styl || {}; var t = st.styl[enc] = st.styl[enc] || {};
+      if (val === '' || val === false || val == null || (typeof val === 'number' && isNaN(val)) || (prop === 'w' && val >= 100)) delete t[prop]; else t[prop] = val;
+      if (!Object.keys(t).length) delete st.styl[enc];
+    });
+    touched();
+  }
+  function styMark(box) { var b = $('.cmsp-sbtn', box.parentNode), on = styHas(box.getAttribute('data-enc')); b.innerHTML = 'Aa Wygląd tekstu' + (on ? ' <b title="Ustawiono własny wygląd">●</b>' : ''); }
+  function readSp(el) { if (el.type === 'checkbox') return el.checked; if (el.getAttribute('data-num')) return el.value === '' ? '' : Number(el.value); return el.value; }
+  D.addEventListener('click', function (e) {
+    if (!root || !root.contains(e.target)) return;
+    var b = e.target.closest('.cmsp-sbtn');
+    if (b) { var bx = b.nextElementSibling; if (bx.hidden) { bx.innerHTML = styHtml(bx.getAttribute('data-enc')); bx.hidden = false; } else bx.hidden = true; b.setAttribute('aria-expanded', bx.hidden ? 'false' : 'true'); return; }
+    var r = e.target.closest('[data-sprst]'); if (!r) return;
+    var box = r.closest('.cmsp-sty'), enc = box.getAttribute('data-enc'), pr = r.getAttribute('data-sprst');
+    if (pr === '*') { [S.st, S.draft].forEach(function (st) { st && st.styl && delete st.styl[enc]; }); touched(); } else setStyl(enc, pr, '');
+    box.innerHTML = styHtml(enc); styMark(box);
+  });
+  ['input', 'change'].forEach(function (ev) { D.addEventListener(ev, function (e) {
+    if (!root || !root.contains(e.target)) return;
+    var el = e.target.closest('[data-sp]'); if (!el || (ev === 'change' && el.type !== 'select-one' && el.type !== 'checkbox')) return;
+    var box = el.closest('.cmsp-sty'); setStyl(box.getAttribute('data-enc'), el.getAttribute('data-sp'), readSp(el));
+    if (el.type === 'range') { var o = $('output', el.parentNode); o && (o.textContent = el.value >= 100 ? 'pełna' : el.value + '%'); }
+    styMark(box);
+  }); });
   function touched() { S.dirty = true; indicate('wait'); clearTimeout(S.timer); S.timer = setTimeout(function () { save().catch(function () {}); }, 1200); updatePreviews(); }
   function flush() { return S.dirty ? save() : Promise.resolve(); }
   function toast(m) { var t = $('.cmsp-toast', root); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 3200); }
 
   /* ---------- podgląd strony na żywo (po lewej): cała podstrona, klik w element = edycja ---------- */
-  var PREV_CSS = '.np-prev .np-lock,.np-prev .np-cb{display:none!important}html.np-prev{scroll-behavior:auto}.np-prev [data-rv]{opacity:1!important;transform:none!important}.np-prev .np-slider{height:700px;min-height:0}.np-prev *{animation:none!important}.np-prev .np-sl{transition:none}[data-f]{cursor:pointer}[data-f]:hover{outline:2px dashed #ff4d00;outline-offset:4px}.np-hl{outline:4px solid #ff4d00!important;outline-offset:6px;background-color:rgba(255,77,0,.1)}.np-prev a,.np-prev .np-sl-cap *{pointer-events:auto}.np-prev .np-sl-cap{pointer-events:none}';
+  var PREV_CSS = '.np-prev .np-col,.np-prev body{min-height:0!important}.np-prev{overflow:hidden}.np-prev .np-lock,.np-prev .np-cb{display:none!important}html.np-prev{scroll-behavior:auto}.np-prev [data-rv]{opacity:1!important;transform:none!important}.np-prev .np-slider{height:700px;min-height:0}.np-prev *{animation:none!important}.np-prev .np-sl{transition:none}[data-f]{cursor:pointer}[data-f]:hover{outline:2px dashed #ff4d00;outline-offset:4px}.np-hl{outline:4px solid #ff4d00!important;outline-offset:6px;background-color:rgba(255,77,0,.1)}.np-prev a,.np-prev .np-sl-cap *{pointer-events:auto}.np-prev .np-sl-cap{pointer-events:none}';
   function Preview(box, pageKey, getSt) {
     var self = this, fr = D.createElement('iframe'), ready = false, hlEl = null, mobile = false, ro;
     fr.className = 'cmsp-if'; fr.setAttribute('title', 'Podgląd strony na żywo');
@@ -62,26 +121,40 @@
     }
     function theme() { try { return NPR.themeCss(getSt()); } catch (e) { return ''; } }
     fr.srcdoc = '<!doctype html><html lang="pl" class="js np-prev"><head><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="/assets/css/krytyczny.css"><link rel="stylesheet" href="/assets/css/site.css"><style>' + PREV_CSS + '</style><style id="np-theme">' + theme() + '</style></head><body>' + body() + '</body></html>';
+    var ch = 800, sc = 1, mode = S.pvMode || 'page';
     function fit() {
-      var W = mobile ? 390 : 1280, bw = box.clientWidth || 600, bh = box.clientHeight || 600, sc = mobile ? Math.min(1, bw / W, bh / 760) : bw / W;
-      fr.style.width = W + 'px'; fr.style.height = Math.round(bh / sc) + 'px'; fr.style.transform = 'scale(' + sc + ')'; fr.style.left = mobile ? Math.max(0, Math.round((bw - W * sc) / 2)) + 'px' : '0';
+      var W = mobile ? 390 : 1280, bw = box.clientWidth || 600, bh = box.clientHeight || 600;
+      sc = mode === 'page' ? Math.max(.22, Math.min(bw / W, bh / ch, 1)) : Math.min(bw / W, 1.2);
+      if (mobile && mode !== 'page') sc = Math.min(1, bw / W);
+      fr.style.width = W + 'px'; fr.style.height = ch + 'px'; fr.style.transform = 'scale(' + sc + ')';
+      wrap.style.width = Math.round(W * sc) + 'px'; wrap.style.height = Math.round(ch * sc) + 'px';
+    }
+    function measure() {
+      var d = doc(); if (!d || !d.body) return;
+      var h = Math.max(700, Math.ceil(d.body.getBoundingClientRect().height)); if (h !== ch) { ch = h; fit(); }
     }
     function doc() { try { return fr.contentDocument; } catch (e) { return null; } }
     fr.addEventListener('load', function () {
       ready = true; var d = doc(); if (!d) return;
       d.addEventListener('click', function (e) { e.preventDefault(); var el = e.target.closest && e.target.closest('[data-f]'); if (el) editPath(el.getAttribute('data-f')); });
       d.addEventListener('submit', function (e) { e.preventDefault(); });
+      d.addEventListener('load', function () { measure(); }, true);
+      try { new fr.contentWindow.ResizeObserver(measure).observe(d.body); } catch (e) {}
+      measure();
       if (S.pvGoto) { var g = S.pvGoto; S.pvGoto = null; self.goto(g); }
     });
-    box.innerHTML = ''; box.appendChild(fr); fit();
+    var wrap = D.createElement('div'); wrap.className = 'cmsp-pvw'; wrap.appendChild(fr);
+    box.innerHTML = ''; box.appendChild(wrap); fit();
     ro = W.ResizeObserver ? new ResizeObserver(fit) : null; ro && ro.observe(box);
-    this.update = function () { if (!ready) return; var d = doc(); if (!d) return; try { var th = d.getElementById('np-theme'); if (th) th.textContent = theme(); var y = d.documentElement.scrollTop; hlEl = null; d.body.innerHTML = body(); d.documentElement.scrollTop = y; } catch (e) {} };
+    this.update = function () { if (!ready) return; var d = doc(); if (!d) return; try { var th = d.getElementById('np-theme'); if (th) th.textContent = theme(); var y = d.documentElement.scrollTop; hlEl = null; d.body.innerHTML = body(); measure(); } catch (e) {} };
     this.reload = function () { ready = false; fr.srcdoc = fr.srcdoc.replace(/<body>[\s\S]*<\/body>/, function () { return '<body>' + body() + '</body>'; }); };
     this.setMobile = function (m) { mobile = !!m; fit(); };
+    this.setMode = function (m) { mode = S.pvMode = m; fit(); };
+    function scrollTo(el, off) { var r = el.getBoundingClientRect(); box.scrollTo({ top: Math.max(0, r.top * sc - (off == null ? 24 : off)), behavior: 'smooth' }); }
     this.goto = function (sec) {
       var d = doc(); if (!ready || !d) { S.pvGoto = sec; return; }
       var el = sec && sec !== 'start' && d.getElementById(sec), w = fr.contentWindow;
-      try { w.scrollTo({ top: el ? Math.max(0, el.getBoundingClientRect().top + w.scrollY - 16) : 0, behavior: 'smooth' }); } catch (e) {}
+      try { el ? scrollTo(el, 16) : box.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
     };
     this.hl = function (path, scroll) {
       var d = doc(); if (!d) return false;
@@ -90,7 +163,7 @@
         if (!hlEl) return false;
         hlEl.classList.add('np-hl');
         var sl = hlEl.closest('.np-sl'); if (sl) { [].forEach.call(d.querySelectorAll('.np-sl'), function (x) { x.classList.toggle('on', x === sl); }); }
-        if (scroll) hlEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        if (scroll) { var rr = hlEl.getBoundingClientRect(); if (rr.top * sc < box.scrollTop || (rr.top + rr.height) * sc > box.scrollTop + box.clientHeight) scrollTo(hlEl, box.clientHeight / 2 - rr.height * sc / 2); }
         return true;
       } catch (e) { return false; }
     };
@@ -141,6 +214,11 @@
       '<label class="cmsp-sub">Dopasowanie do kadru</label><select data-p="' + esc(f.p + 'Fit') + '" data-hp="' + esc(hp) + '"><option value="cover"' + (ft === 'cover' ? ' selected' : '') + '>Wypełnij kadr (przycięcie wg punktu centralnego)</option><option value="contain"' + (ft === 'contain' ? ' selected' : '') + '>Pokaż całe zdjęcie (bez przycinania)</option></select></div>';
   }
   function fld(f, rootObj, pre) {
+    var h = fld0(f, rootObj, pre);
+    if ((f.t === 'area' || !f.t || f.t === 'text') && !f.nosty) { var hp = (pre || '') + f.p; if (hasF(hp)) h = h.replace(/<\/div>$/, styBtn(hp) + '</div>'); }
+    return h;
+  }
+  function fld0(f, rootObj, pre) {
     var id = 'cmsp-f' + (++UID), v = get(rootObj, f.p), hp = (pre || '') + f.p, at = ' id="' + id + '" data-p="' + esc(f.p) + '" data-hp="' + esc(hp) + '"';
     var lab = '<label for="' + id + '">' + esc(f.l) + (f.req ? ' <span aria-hidden="true">*</span>' : '') + '</label>', hint = f.hint ? '<small class="cmsp-hint">' + esc(f.hint) + '</small>' : '';
     if (f.t === 'check') return '<div class="cmsp-fld cmsp-chk"><label><input type="checkbox"' + at + ' data-t="check"' + ((f.def ? v !== false : v) ? ' checked' : '') + '> ' + esc(f.l) + '</label>' + hint + '</div>';
@@ -347,6 +425,9 @@
     var bar = $('.cmsp-pvbar', box.parentNode);
     S.pv = new Preview(box, pk, function () { return S.draft || S.st; }); S.previews = [S.pv];
     bar.addEventListener('click', function (e) {
+      var pm = e.target.closest('[data-pm]'), nv = e.target.closest('[data-nav]');
+      if (nv) { var off = root.classList.toggle('cmsp-nav-off'); nv.setAttribute('aria-pressed', off ? 'true' : 'false'); setTimeout(function () { S.pv && S.pv.setMode(S.pvMode || 'page'); }, 60); return; }
+      if (pm) { $$('[data-pm]', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === pm ? 'true' : 'false'); }); S.pv.setMode(pm.getAttribute('data-pm')); return; }
       var b = e.target.closest('[data-vw]'); if (!b) return;
       $$('[data-vw]', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       S.pv.setMobile(b.getAttribute('data-vw') === 'm');
@@ -354,11 +435,11 @@
   }
   function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
   function render(id) {
-    killPreviews(); S.page = id; S.lists = {};
+    killPreviews(); S.page = id; S.lists = {}; S.fpaths = null;
     var fn = CUSTOM_PAGES[id], pg = PG(id), split = !fn && pg && pg.page;
     S.draft = null; S.pvOver = null; closeModals();
     main.className = 'cmsp-main' + (split ? ' cmsp-split' : '');
-    main.innerHTML = split ? '<div class="cmsp-pvcol"><div class="cmsp-pvbar" role="toolbar" aria-label="Widok podglądu"><strong>Podgląd na żywo</strong><span>Kliknij element, aby go edytować</span><button type="button" class="cmsp-b2" data-vw="d" aria-pressed="true">Komputer</button><button type="button" class="cmsp-b2" data-vw="m" aria-pressed="false">Telefon</button></div><div class="cmsp-pvbox"></div></div><div class="cmsp-edcol">' + renderSchemaPage(id) + '</div>' : '<div class="cmsp-edcol">' + (fn ? fn() : (pg ? renderSchemaPage(id) : '<p class="cmsp-empty">Nie ma takiej strony.</p>')) + '</div>';
+    main.innerHTML = split ? '<div class="cmsp-pvcol"><div class="cmsp-pvbar" role="toolbar" aria-label="Widok podglądu"><strong>Podgląd na żywo</strong><span>Kliknij element, aby go edytować</span><button type="button" class="cmsp-b2" data-vw="d" aria-pressed="true">Komputer</button><button type="button" class="cmsp-b2" data-vw="m" aria-pressed="false">Telefon</button><span class="cmsp-sep"></span><button type="button" class="cmsp-b2" data-pm="page" aria-pressed="' + ((S.pvMode || 'page') === 'page') + '">Cała strona</button><button type="button" class="cmsp-b2" data-pm="width" aria-pressed="' + (S.pvMode === 'width') + '">Dopasuj do szerokości</button><button type="button" class="cmsp-b2" data-nav aria-pressed="false" title="Ukryj lub pokaż menu paneli po lewej">Menu paneli</button></div><div class="cmsp-pvbox"></div></div><div class="cmsp-edcol">' + renderSchemaPage(id) + '</div>' : '<div class="cmsp-edcol">' + (fn ? fn() : (pg ? renderSchemaPage(id) : '<p class="cmsp-empty">Nie ma takiej strony.</p>')) + '</div>';
     refreshNavCounts();
     if (split) mountPreview($('.cmsp-pvbox', main), pg.page);
     if (CUSTOM_PAGES_AFTER[id]) CUSTOM_PAGES_AFTER[id]();

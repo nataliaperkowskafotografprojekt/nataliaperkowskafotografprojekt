@@ -71,6 +71,7 @@
       { k: 'o-mnie', e: 'O mnie', on: true }
     ],
 
+    styl: {},
     portfolioKat: ['pf-dzieci-rodzina', 'pf-kobieta', 'pf-pary', 'pf-ciaza', 'pf-lifestyle'],
     teksty: {
       cta_termin: 'Zapytaj o termin', cta_cennik: 'Zobacz cennik', cta_portfolio: 'Zobacz portfolio', vouch_btn: 'Zapytaj o voucher',
