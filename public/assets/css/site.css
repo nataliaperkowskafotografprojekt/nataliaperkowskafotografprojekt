@@ -282,7 +282,7 @@ h2.np-ttl{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:.18em}
 /* ===== zgodność przeglądarek i urządzeń ===== */
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 body{overflow-x:hidden;overflow-x:clip}
-img,video,svg,iframe{max-width:100%}
+img,video,svg{max-width:100%}.np-col iframe{max-width:100%}
 .np-col,.np-col>main,.np-prose,.np-btn{min-width:0}
 .np-prose,h1,h2,h3,h4,p,li,blockquote{overflow-wrap:break-word}
 input,textarea,select,button{font:inherit;-webkit-appearance:none;appearance:none;border-radius:0}

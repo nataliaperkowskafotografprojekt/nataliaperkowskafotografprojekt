@@ -244,3 +244,5 @@
   .cmsp-pvmini{flex:0 0 auto;width:auto;height:34vh;min-height:190px;border-left:0;border-bottom:1px solid #C3C0BA}
   .cmsp-ov:has(.cmsp-pvmini:not([hidden])) .cmsp-mdl{right:0;width:100vw}
 }
+
+.cmsp-if,.cmsp-pvw iframe{max-width:none!important;max-height:none!important}
