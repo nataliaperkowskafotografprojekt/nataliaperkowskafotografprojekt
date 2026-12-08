@@ -243,13 +243,13 @@
   }
   /* ---------- własny wygląd tekstów (panel: czcionka, wielkość, interlinia, szerokość…) ---------- */
   function encStyl(p) { return String(p).replace(/\./g, '~'); }
-  var FONTS = { cormorant: '"Cormorant Garamond",Georgia,serif', inter: 'Inter,system-ui,sans-serif', playfair: '"Playfair Display",Georgia,serif', lora: 'Lora,Georgia,serif', montserrat: 'Montserrat,Inter,sans-serif', dancing: '"Dancing Script",cursive', georgia: 'Georgia,"Times New Roman",serif', arial: 'Arial,Helvetica,sans-serif', courier: '"Courier New",monospace' };
-  var FONT_LBL = [['cormorant', 'Cormorant Garamond (elegancka szeryfowa — jak na stronie)'], ['inter', 'Inter (nowoczesna bezszeryfowa — jak na stronie)'], ['playfair', 'Playfair Display (wyrazista szeryfowa)'], ['lora', 'Lora (czytelna szeryfowa)'], ['montserrat', 'Montserrat (geometryczna)'], ['dancing', 'Dancing Script (pismo odręczne)'], ['georgia', 'Georgia'], ['arial', 'Arial'], ['courier', 'Courier New (maszynowa)']];
+  var FONTS = { cormorant: '"Cormorant Garamond",Georgia,serif', cormorantn: 'Cormorant,"Cormorant Garamond",Georgia,serif', bodoni: '"Bodoni Moda","Didot",Georgia,serif', inter: 'Inter,system-ui,sans-serif', playfair: '"Playfair Display",Georgia,serif', lora: 'Lora,Georgia,serif', montserrat: 'Montserrat,Inter,sans-serif', dancing: '"Dancing Script",cursive', georgia: 'Georgia,"Times New Roman",serif', arial: 'Arial,Helvetica,sans-serif', courier: '"Courier New",monospace' };
+  var FONT_LBL = [['cormorantn', 'Cormorant (delikatna szeryfowa, ozdobna)'], ['playfair', 'Playfair Display (wyrazista szeryfowa)'], ['bodoni', 'Bodoni Moda (wysokokontrastowa, modowa)'], ['cormorant', 'Cormorant Garamond (elegancka szeryfowa — jak na stronie)'], ['inter', 'Inter (nowoczesna bezszeryfowa — jak na stronie)'], ['lora', 'Lora (czytelna szeryfowa)'], ['montserrat', 'Montserrat (geometryczna)'], ['dancing', 'Dancing Script (pismo odręczne)'], ['georgia', 'Georgia'], ['arial', 'Arial'], ['courier', 'Courier New (maszynowa)']];
 
   /* ---------- tekst sformatowany w edytorze wizualnym (HTML z białej listy znaczników) ---------- */
   var RICH_RE = /<(p|h[2-4]|ul|ol|li|blockquote|div|strong|b|em|i|u|s|span|a|br|hr|font|sub|sup)(\s[^>]*)?\/?>/i;
   function isRich(s) { return typeof s === 'string' && RICH_RE.test(s); }
-  var RF = { cormorant: 'Cormorant Garamond', inter: 'Inter', playfair: 'Playfair Display', lora: 'Lora', montserrat: 'Montserrat', dancing: 'Dancing Script', georgia: 'Georgia', arial: 'Arial', times: 'Times New Roman', mono: 'Courier New' };
+  var RF = { cormorant: 'Cormorant Garamond', cormorantn: 'Cormorant', bodoni: 'Bodoni Moda', inter: 'Inter', playfair: 'Playfair Display', lora: 'Lora', montserrat: 'Montserrat', dancing: 'Dancing Script', georgia: 'Georgia', arial: 'Arial', times: 'Times New Roman', mono: 'Courier New' };
   function rfont(v) {
     v = String(v || '').toLowerCase();
     for (var k in RF) if (v.indexOf(RF[k].toLowerCase()) >= 0) return FONTS[k];
@@ -341,6 +341,8 @@
     if (logo >= 80 && logo <= 360) o.push('--logo-w:' + Math.round(logo) + 'px');
     if (hexOk(w.tloTresc)) { o.push('--bg:' + w.tloTresc); if (dark(w.tloTresc)) o.push(LIGHT_INK); }
     if (hexOk(w.tloPanele)) o.push('--bg2:' + w.tloPanele);
+    if (w.fontH && FONTS[w.fontH]) o.push('--serif:' + FONTS[w.fontH] + ',Georgia,serif');
+    if (w.fontB && FONTS[w.fontB]) o.push('--sans:' + FONTS[w.fontB] + ',system-ui,sans-serif');
     var sb = hexOk(w.tloMenu) ? w.tloMenu : '#FFFFFF';
     o.push('--side-bg:' + sb);
     return 'html:root{' + o.join(';') + '}' + stylCss(d) + (dark(sb) ? '.np-side,.np-mbar{' + LIGHT_INK + '}.np-logo-img{filter:invert(1) brightness(1.1)}' : '');
@@ -408,7 +410,8 @@
       }).join('');
       var pw = nr(T0.szer, 40, 100) || 96;
       out += '<section id="start" class="np-pg np-pf-over" style="width:' + pw + '%" aria-labelledby="start-h">' + ttl('start', T0.h1, 'strony.portfolio.tlo.h1') + (T0.wstep ? '<p class="np-lead"' + fa('strony.portfolio.tlo.wstep') + '>' + plain(T0.wstep) + '</p>' : '') +
-        '<ul class="np-tiles">' + tiles + '</ul></section>';
+        '<ul class="np-tiles">' + tiles + '</ul>' +
+        (T0.tekst && String(T0.tekst).trim() ? '<div class="np-pf-txt"><div class="np-prose"' + fa('strony.portfolio.tlo.tekst') + '>' + fmt(T0.tekst) + '</div></div>' : '') + '</section>';
     }
 
     /* ===== PORTFOLIO — kategoria: galeria + tekst SEO ===== */

@@ -67,6 +67,7 @@
     portfolio: {
       t: 'Portfolio — strona przeglądowa', d: 'Strona z kafelkami pięciu kategorii. Zdjęcia i teksty edytujesz w poszczególnych kategoriach (menu po lewej).', page: 'portfolio',
       blocks: [{ t: 'Nagłówek podstrony', sec: 'start', fields: [X('strony.portfolio.tlo.h1', 'Nagłówek (H1)'), AREA('strony.portfolio.tlo.wstep', 'Wprowadzenie', { rows: 2 })] },
+        { t: 'Tekst pod kafelkami', sec: 'start', fields: [AREA('strony.portfolio.tlo.tekst', 'Tekst pod kafelkami kategorii', { rows: 6 })], note: 'Wyświetla się pod kafelkami z podkategoriami. Zostaw puste, aby go ukryć.' },
         { t: 'Szerokość kafelków kategorii', sec: 'start', fields: [X('strony.portfolio.tlo.szer', 'Szerokość strefy z kafelkami (% szerokości strony)', 'range', { min: 40, max: 100, step: 2, unit: '%' })], note: 'Im więcej, tym większe kafelki. 100% = od krawędzi do krawędzi treści.' }]
     },
     regulamin: {
@@ -102,6 +103,7 @@
         { t: 'Logo', sec: 'start', note: 'Logo bez przerysowywania. Logo w menu bocznym (jasne tło) to wersja ciemna. Najlepiej plik PNG z przezroczystym tłem, min. 600 px szerokości.', fields: [X('firma.logoCiemne', 'Logo — wersja ciemna (menu boczne, panel)', 'img'), X('firma.logoJasne', 'Logo — wersja jasna (na ciemne tło, rezerwowa)', 'img')] },
         { t: 'Logo', sec: 'start', fields: [X('wyglad.logoSzer', 'Wielkość logo nad menu', 'range', { min: 100, max: 320, step: 10, unit: 'px' })], note: 'Menu po lewej dopasowuje swoją szerokość do wielkości logo. Na telefonie logo skaluje się proporcjonalnie.' },
         { t: 'Kolory tła', sec: 'start', fields: [X('wyglad.tloMenu', 'Tło menu po lewej (domyślnie białe)', 'color'), X('wyglad.tloTresc', 'Tło treści strony po prawej', 'color'), X('wyglad.tloPanele', 'Tło paneli: galerie, opinie, formularz', 'color')], note: 'Gdy wybierzesz ciemne tło, kolor tekstu zmienia się automatycznie na jasny. Domyślnie: menu #FFFFFF, treść #F5F4F1, panele #E7E6E3.' },
+        { t: 'Czcionki całej strony', sec: 'start', fields: [X('wyglad.fontH', 'Czcionka nagłówków i cytatów', 'sel', { opts: [['', 'Domyślna (jak w projekcie)'], ['cormorantn', 'Cormorant'], ['playfair', 'Playfair Display'], ['bodoni', 'Bodoni Moda'], ['cormorant', 'Cormorant Garamond'], ['inter', 'Inter'], ['lora', 'Lora'], ['montserrat', 'Montserrat'], ['georgia', 'Georgia']] }), X('wyglad.fontB', 'Czcionka tekstów, menu i przycisków', 'sel', { opts: [['', 'Domyślna (jak w projekcie)'], ['cormorantn', 'Cormorant'], ['playfair', 'Playfair Display'], ['bodoni', 'Bodoni Moda'], ['cormorant', 'Cormorant Garamond'], ['inter', 'Inter'], ['lora', 'Lora'], ['montserrat', 'Montserrat'], ['georgia', 'Georgia']] })], note: 'Dotyczy całej strony. Pojedyncze fragmenty tekstu zmienisz w edytorze (lista czcionek nad polem). Wszystkie czcionki są hostowane na Twojej stronie (bez Google Fonts).' },
         { t: 'Efekty', sec: 'start', fields: [X('wyglad.animacje', 'Animacje przy przewijaniu (włącz / wyłącz)', 'check')], note: 'Przejścia między podstronami (efekt migawki) wyłączają się automatycznie u osób z ustawieniem „ogranicz ruch”.' }
       ]
     },

@@ -56,7 +56,7 @@
       turnstileSiteKey: ''      // klucz witryny Cloudflare Turnstile (antyspam) — opcjonalnie
     },
 
-    wyglad: { animacje: true, logoSzer: 200, tloMenu: '#FFFFFF', tloTresc: '#F5F4F1', tloPanele: '#E7E6E3' },
+    wyglad: { animacje: true, logoSzer: 200, tloMenu: '#FFFFFF', tloTresc: '#F5F4F1', tloPanele: '#E7E6E3', fontH: '', fontB: '' },
 
     jezyki: [{ kod: 'pl', nazwa: 'Polski', on: true }],
 
@@ -134,7 +134,7 @@
           title: 'Portfolio fotograf Łańcut | Natalia Perkowska Fotografia',
           desc: 'Portfolio sesji dzieci i rodzin, kobiet, par, ciążowych i lifestylowych. Naturalne, ciepłe zdjęcia — fotograf Łańcut, Rzeszów, Przeworsk, Leżajsk.'
         },
-        tlo: { h1: 'Portfolio', wstep: 'Wybierz kategorię i zobacz, jak wyglądają moje sesje.', szer: 96 }
+        tlo: { h1: 'Portfolio', wstep: 'Wybierz kategorię i zobacz, jak wyglądają moje sesje.', szer: 96, tekst: 'Każda sesja to osobna historia, dlatego zdjęcia w portfolio pogrupowałam według rodzaju spotkania. Znajdziesz tu naturalne kadry rodzin i dzieci, spokojne portrety kobiet, czułe zdjęcia par, pamiątki z oczekiwania na dziecko oraz codzienne chwile w stylu lifestyle.\n\nFotografuję w plenerze i w domu klientów, zwykle w miękkim, dziennym świetle, bez sztywnych póz. Zależy mi na tym, żebyś na zdjęciach rozpoznał(a) siebie i swoich bliskich, a nie wyreżyserowany obraz. Jeśli nie wiesz, którą kategorię wybrać, napisz do mnie — razem dobierzemy miejsce, porę dnia i klimat sesji.' }
       },
 
       /* ======================= PORTFOLIO — 5 kategorii (galeria + tekst SEO na końcu) ======================= */

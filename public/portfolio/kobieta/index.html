@@ -2,7 +2,8 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F5F4F1">
 <!--NP:HEAD--><title>Sesja kobieca Łańcut i Rzeszów | Natalia Perkowska Fotografia</title>
 <meta name="description" content="Naturalna sesja kobieca i portretowa w Łańcucie, Rzeszowie, Przeworsku i Leżajsku. Portrety, w których wyglądasz jak Ty. Zobacz galerię i zapytaj o termin.">
@@ -40,15 +41,15 @@
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/inter-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{--bg:#F5F4F1;--bg2:#E7E6E3;--line:#D2D1CD;--ink:#161616;--mut:#5C5B58;--acc:#2E2E2C;--lt:#FAFAF8;--side-bg:#FFFFFF;--logo-w:200px;--side:calc(var(--logo-w) + 5.2rem);--hdr:0px;--gap:.9rem;--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *,::before,::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:light;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--sans);overflow-x:hidden}
 img{max-width:100%;height:auto;display:block}
-.np-side{position:fixed;top:0;bottom:0;left:0;width:var(--side);z-index:60;background:var(--side-bg);border-right:1px solid var(--line);display:flex}
+.np-side{position:fixed;top:0;bottom:0;left:0;height:100vh;height:100dvh;width:var(--side);z-index:60;background:var(--side-bg);border-right:1px solid var(--line);display:flex}
 .np-side-in{display:flex;flex-direction:column;width:100%;padding:2.2rem 1.6rem 1.4rem;overflow-y:auto}
 .np-logo{display:block;line-height:0}.np-logo-img{width:var(--logo-w);max-width:100%;height:auto}
 .np-col{margin-left:var(--side);min-height:100vh;min-height:100svh;display:flex;flex-direction:column}.np-col>main{flex:1}
 .np-burger{display:none}
-.np-slider{position:relative;margin:var(--gap);height:calc(100svh - 2*var(--gap));min-height:24rem;overflow:hidden;background:var(--bg2)}
+.np-slider{position:relative;margin:var(--gap);height:calc(100vh - 2*var(--gap));height:calc(100svh - 2*var(--gap));min-height:24rem;overflow:hidden;background:var(--bg2)}
 .np-slides{list-style:none;margin:0;padding:0;position:absolute;inset:0}
 .np-sl{position:absolute;inset:0;opacity:0;visibility:hidden}.np-sl.on{opacity:1;visibility:visible}
 .np-sl-img{width:100%;height:100%;object-fit:cover}
@@ -56,7 +57,7 @@ img{max-width:100%;height:auto;display:block}
 @media(min-width:701px) and (max-width:980px){:root{--side:calc(var(--logo-w)*.78 + 2.6rem)}.np-side-in{padding:1.6rem 1rem 1rem}.np-logo-img{width:calc(var(--logo-w)*.78)}}
 @media(max-width:700px){:root{--hdr:60px;--gap:.5rem}
  .np-side{bottom:auto;right:0;width:auto;height:var(--hdr);border-right:0}.np-side-in{flex-direction:row;align-items:center;justify-content:space-between;padding:.4rem 1rem;overflow:visible}
- .np-logo-img{width:auto;max-width:none;height:min(calc(var(--logo-w)*.21),50px)}.np-col{margin-left:0;padding-top:var(--hdr)}.np-slider{height:calc(100svh - var(--hdr) - 2*var(--gap));min-height:20rem}}</style>
+ .np-logo-img{width:auto;max-width:none;height:min(calc(var(--logo-w)*.21),50px)}.np-col{margin-left:0;padding-top:var(--hdr)}.np-slider{height:calc(100vh - var(--hdr) - 2*var(--gap));height:calc(100svh - var(--hdr) - 2*var(--gap));min-height:20rem}}</style>
 <link rel="stylesheet" href="/assets/css/site.css">
 <!-- GOOGLE SEARCH CONSOLE — alternatywa dla weryfikacji DNS: odkomentuj i wklej kod z Search Console:
 <meta name="google-site-verification" content="WKLEJ_KOD">
