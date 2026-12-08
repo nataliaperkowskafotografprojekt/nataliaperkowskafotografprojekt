@@ -336,6 +336,11 @@
   function dark(c) { var n = parseInt(c.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255) < 140; }
   var LIGHT_INK = '--ink:#F5F4F1;--mut:#C4C3BF;--line:#4A4A47';
   // kolory i rozmiar logo z panelu (Wygląd): zmienne CSS nadpisujące domyślne z krytycznego CSS
+  /* kolumny galerii wpisywane bezpośrednio w stronę (niezależnie od wersji arkusza CSS w przeglądarce); max 5 w rzędzie */
+  function galStyle(d) {
+    var k = Math.round(Number(((d || {}).wyglad || {}).galKol)); if (!(k >= 2 && k <= 5)) k = 5;
+    return 'display:grid;grid-template-columns:repeat(' + k + ',minmax(0,1fr));--g1:' + k + ';--g2:' + Math.min(k, 4) + ';--g3:' + Math.min(k, 3);
+  }
   function themeCss(d) {
     var w = d.wyglad || {}, o = [], logo = Number(w.logoSzer);
     if (logo >= 80 && logo <= 360) o.push('--logo-w:' + Math.round(logo) + 'px');
@@ -418,7 +423,7 @@
     else if (pf) {
       var zd = (P.zdjecia || []).map(function (z, i) { return Object.assign({ _i: i }, z); }).filter(function (z) { return z.img && z.widoczna !== false; });
       out += '<section id="start" class="np-pg np-gal" aria-labelledby="start-h">' + ttl('start', P.h1, 'strony.' + k + '.h1') +
-        '<ul class="np-grid" data-grid>' + zd.map(function (z, i) {
+        '<ul class="np-grid" data-grid style="' + galStyle(d) + '">' + zd.map(function (z, i) {
           return '<li><a class="np-g" href="' + esc(safeUrl(z.img)) + '" data-lb data-n="' + (i + 1) + '"' + fa('strony.' + k + '.zdjecia.' + z._i + '.img') + '>' + imgTag(z.img, z.alt, { ob: z,  cls: 'np-g-img', thumb: 1, sizes: '(max-width:620px) 50vw, (max-width:980px) 33vw, 18vw', first: i < 5 }) + '</a></li>';
         }).join('') + '</ul></section>';
       out += '<section id="tekst" class="np-seo" aria-label="Więcej o sesjach"><div class="np-prose"' + fa('strony.' + k + '.tekst') + '>' + fmt(P.tekst) + '</div>' +

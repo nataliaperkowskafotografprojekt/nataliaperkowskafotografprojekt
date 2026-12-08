@@ -10,7 +10,15 @@ const tpl = readFileSync(join(ROOT, 'szablony/strona.html'), 'utf8'), crit = rea
 // strony z poprzedniej wersji (przekierowania w _redirects) i wpisy bloga sprzed przebudowy
 for (const d of ['oferta', 'opinie', 'faq', 'aktualnosci', 'bony', 'blog']) rmSync(join(PUB, d), { recursive: true, force: true });
 const today = new Date().toISOString().slice(0, 10);
-const w = (rel, txt) => { const p = join(PUB, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, txt); };
+import { createHash } from 'crypto';
+import { readdirSync } from 'fs';
+// wersja zasobów (CSS/JS) = skrót ich zawartości; dopisywana do adresów, żeby przeglądarka i CDN nigdy nie trzymały starych stylów po wdrożeniu
+const VH = createHash('sha1');
+for (const d of ['assets/css', 'assets/js']) { try { for (const f of readdirSync(join(PUB, d)).sort()) if (/\.(css|js)$/.test(f) && f !== 'krytyczny.css') VH.update(readFileSync(join(PUB, d, f))); } catch (e) {} }
+VH.update(crit);
+const VER = VH.digest('hex').slice(0, 10);
+const bust = (html) => html.replace(/(\/assets\/(?:css|js)\/[\w.-]+\.(?:css|js))(?=["'])/g, '$1?v=' + VER);
+const w = (rel, txt) => { const p = join(PUB, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, /\.html$/.test(rel) ? bust(txt) : txt); };
 
 function preload(body) {
   const m = body.match(/<img class="np-sl-img" src="([^"]+)"(?: srcset="([^"]+)" sizes="([^"]+)")?/);
@@ -63,8 +71,8 @@ w('_headers', `/*
 /assets/img/*
   Cache-Control: public, max-age=2592000
 /assets/js/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=0, must-revalidate
 /assets/css/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=0, must-revalidate
 `);
 console.log('Zbudowano', R.PAGES.length + R.aktywneWpisy(DANE).length, 'stron + 404, sitemap.xml, robots.txt, manifest, _headers, _routes.json');

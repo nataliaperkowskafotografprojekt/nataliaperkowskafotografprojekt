@@ -56,7 +56,7 @@
       turnstileSiteKey: ''      // klucz witryny Cloudflare Turnstile (antyspam) — opcjonalnie
     },
 
-    wyglad: { animacje: true, logoSzer: 200, tloMenu: '#FFFFFF', tloTresc: '#F5F4F1', tloPanele: '#E7E6E3', fontH: '', fontB: '' },
+    wyglad: { animacje: true, logoSzer: 200, galKol: 5, tloMenu: '#FFFFFF', tloTresc: '#F5F4F1', tloPanele: '#E7E6E3', fontH: '', fontB: '' },
 
     jezyki: [{ kod: 'pl', nazwa: 'Polski', on: true }],
 
