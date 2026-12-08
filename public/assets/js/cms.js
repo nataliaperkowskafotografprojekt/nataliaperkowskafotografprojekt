@@ -121,7 +121,7 @@
     }
     function theme() { try { return NPR.themeCss(getSt()); } catch (e) { return ''; } }
     fr.srcdoc = '<!doctype html><html lang="pl" class="js np-prev"><head><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="/assets/css/krytyczny.css"><link rel="stylesheet" href="/assets/css/site.css"><style>' + PREV_CSS + '</style><style id="np-theme">' + theme() + '</style></head><body>' + body() + '</body></html>';
-    var ch = 800, sc = 0, mode = S.pvMode || 'page', lastW = 0, lastH = 0, shown = false, mq = 0, fq = 0;
+    var hold = 0, holdT = 0, ch = 800, sc = 0, mode = S.pvMode || 'page', lastW = 0, lastH = 0, shown = false, mq = 0, fq = 0;
     fr.style.visibility = 'hidden';
     function reveal() { if (!shown) { shown = true; fr.style.visibility = ''; } }
     setTimeout(reveal, 1800);
@@ -142,7 +142,8 @@
       mq = W.requestAnimationFrame(function () {
         mq = 0; var d = doc(); if (!d || !d.body) return;
         var h = Math.max(700, Math.ceil(d.body.getBoundingClientRect().height));
-        if (Math.abs(h - ch) > 3) ch = h;
+        if (Date.now() < hold && h < ch) { clearTimeout(holdT); holdT = setTimeout(measure, hold - Date.now() + 30); fit(); reveal(); return; }   /* po edycji nie zwężaj podglądu, dopóki zdjęcia się nie wczytają */
+        if (Math.abs(h - ch) > 8) ch = h;
         fit(); reveal();
       });
     }
@@ -159,7 +160,7 @@
     var wrap = D.createElement('div'); wrap.className = 'cmsp-pvw'; wrap.appendChild(fr);
     box.innerHTML = ''; box.appendChild(wrap); fit();
     ro = W.ResizeObserver ? new ResizeObserver(fitSoon) : null; ro && ro.observe(box);
-    this.update = function () { if (!ready) return; var d = doc(); if (!d) return; try { var th = d.getElementById('np-theme'); if (th) th.textContent = theme(); var y = d.documentElement.scrollTop; hlEl = null; d.body.innerHTML = body(); measure(); } catch (e) {} };
+    this.update = function () { if (!ready) return; var d = doc(); if (!d) return; try { var th = d.getElementById('np-theme'); if (th) th.textContent = theme(); var y = d.documentElement.scrollTop; hlEl = null; hold = Date.now() + 700; d.body.style.minHeight = ch + 'px'; d.body.innerHTML = body(); measure(); clearTimeout(holdT); holdT = setTimeout(function () { try { d.body.style.minHeight = ''; } catch (e) {} measure(); }, 760); } catch (e) {} };
     this.reload = function () { ready = false; fr.srcdoc = fr.srcdoc.replace(/<body>[\s\S]*<\/body>/, function () { return '<body>' + body() + '</body>'; }); };
     this.setMobile = function (m) { mobile = !!m; fit(); };
     this.setMode = function (m) { mode = S.pvMode = m; fit(); };

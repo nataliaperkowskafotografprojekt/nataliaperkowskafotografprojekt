@@ -55,6 +55,7 @@ Menu po lewej jest widoczne na każdej podstronie (od 701 px szerokości stale r
 - **Lewa kolumna:** wąskie menu zgrupowane tematycznie: Przegląd · Strona główna · Portfolio (z kategoriami) · Oferta · Pozostałe strony · Wygląd strony · SEO i marketing · Firma i konto. Nagłówki grup zwijają się i rozwijają; grupy ustawień są domyślnie zwinięte, a grupa z otwartą podstroną rozwija się sama.
 - **Środek:** edycja treści wybranej podstrony. Edycja pozycji (zdjęcie, wpis, opinia) otwiera się w szufladzie obok podglądu.
 - **Prawa kolumna:** podgląd całej strony na żywo (Komputer/Telefon, Cała/Do szerokości, Powiększ); kliknięcie elementu w podglądzie otwiera jego pole. Na telefonie i wąskim ekranie podgląd jest nad formularzem.
+- Podgląd zawsze pokazuje wersję komputerową (1280 px) lub telefon (390 px) w skali, a przy zmianie czcionki lub tekstu nie „trzęsie się” (wysokość podglądu jest utrzymywana do czasu wczytania zdjęć).
 - Podgląd na „Strona przeglądowa” nie trzęsie się (stały rozmiar okna podglądu i stałe miejsce na pasek przewijania).
 
 ### Stopka — logo Strony AI Wrocław
