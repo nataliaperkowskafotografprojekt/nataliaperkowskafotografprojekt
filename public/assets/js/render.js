@@ -173,6 +173,9 @@
     var p = {
       ig: '<path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm5.5-1.8a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>',
       fb: '<path d="M14 8V6.5c0-.7.3-1 1-1h2V2h-3a4 4 0 0 0-4 4v2H7v3.5h3V22h4v-10.5h3L17.5 8z"/>',
+      tel: '<path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.5.55 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.2.2 2.4.55 3.5a1 1 0 0 1-.25 1z"/>',
+      mail: '<path d="M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v.5l-10 6.5L2 6.5zm0 3.2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9.2l-10 6.5z"/>',
+      pin: '<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>',
       lock: '<path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h8V8a4 4 0 1 0-8 0z"/>'
     };
     return '<svg class="np-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="currentColor">' + p[n] + '</svg>';
@@ -405,6 +408,14 @@
           }).join('') + '</ul>' +
           (safeUrl(P.opinie.linkGoogle) ? '<p class="np-note"><a href="' + esc(safeUrl(P.opinie.linkGoogle)) + '" rel="noopener" target="_blank">Zobacz opinie w Google</a></p>' : '') + '</div></section>';
       }
+
+      var IG = P.instagram || {}, igz = (IG.zdjecia || []).map(function (z, i) { return Object.assign({ _i: i }, z); }).filter(function (z) { return z.img && z.widoczna !== false; });
+      if (IG.on !== false && igz.length && safeUrl(f.ig)) {
+        out += '<section id="instagram" class="np-ig" aria-labelledby="instagram-h"><h2 id="instagram-h" class="np-kick"' + fa('strony.home.instagram.h2') + '>' + plain(IG.h2 || 'Obserwuj nas na Instagramie') + '</h2>' +
+          '<div class="np-ig-in"><ul class="np-ig-grid">' + igz.map(function (z) {
+            return '<li' + fa('strony.home.instagram.zdjecia.' + z._i + '.img') + '>' + imgTag(z.img, z.alt, { ob: z, thumb: 1, cls: 'np-ig-img', sizes: '(max-width:620px) 33vw, (max-width:980px) 33vw, 15vw' }) + '</li>';
+          }).join('') + '</ul><a class="np-ig-btn" href="' + esc(safeUrl(f.ig)) + '" rel="noopener" target="_blank"' + fa('strony.home.instagram.btn') + '>' + plain(IG.btn || ('Instagram ' + f.igNazwa)) + '</a></div></section>';
+      }
     }
 
     /* ===== PORTFOLIO — przegląd ===== */
@@ -465,11 +476,11 @@
     else if (k === 'kontakt') {
       var T2 = P.tlo, mapq = encodeURIComponent(f.mapaZapytanie || f.miasto);
       var ct = [
-        '<li' + fa('firma.telTxt') + '><a href="tel:' + esc(f.tel) + '">' + plain(f.telTxt) + '</a></li>',
-        '<li' + fa('firma.email') + '><a href="mailto:' + esc(f.email) + '">' + plain(f.email) + '</a></li>',
-        safeUrl(f.ig) ? '<li><a href="' + esc(safeUrl(f.ig)) + '" rel="noopener" target="_blank">Instagram ' + plain(f.igNazwa) + '</a></li>' : '',
-        safeUrl(f.fb) ? '<li><a href="' + esc(safeUrl(f.fb)) + '" rel="noopener" target="_blank">Facebook</a></li>' : '',
-        safeUrl(f.gbp) ? '<li><a href="' + esc(safeUrl(f.gbp)) + '" rel="noopener" target="_blank">Profil Firmy w Google</a></li>' : ''
+        '<li' + fa('firma.telTxt') + '><a href="tel:' + esc(f.tel) + '">' + icon('tel') + '<span>' + plain(f.telTxt) + '</span></a></li>',
+        '<li' + fa('firma.email') + '><a href="mailto:' + esc(f.email) + '">' + icon('mail') + '<span>' + plain(f.email) + '</span></a></li>',
+        safeUrl(f.ig) ? '<li><a href="' + esc(safeUrl(f.ig)) + '" rel="noopener" target="_blank">' + icon('ig') + '<span>Instagram ' + plain(f.igNazwa) + '</span></a></li>' : '',
+        safeUrl(f.fb) ? '<li><a href="' + esc(safeUrl(f.fb)) + '" rel="noopener" target="_blank">' + icon('fb') + '<span>Facebook</span></a></li>' : '',
+        safeUrl(f.gbp) ? '<li><a href="' + esc(safeUrl(f.gbp)) + '" rel="noopener" target="_blank">' + icon('pin') + '<span>Profil Firmy w Google</span></a></li>' : ''
       ].join('');
       out += '<section id="start" class="np-pg" aria-labelledby="start-h">' + ttl('start', T2.h1, 'strony.kontakt.tlo.h1') + '<div class="np-intro np-prose"' + fa('strony.kontakt.tlo.tekst') + '>' + fmt(T2.tekst) + '</div>' +
         '<ul class="np-cts">' + ct + '</ul><p class="np-note np-c">' + plain(f.specjalizacja) + ' · ' + plain(f.miasto) + '. Obszar działania: ' + plain(f.obszar) + '.</p></section>';

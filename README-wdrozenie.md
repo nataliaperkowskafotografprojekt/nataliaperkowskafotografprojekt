@@ -72,6 +72,15 @@ Menu po lewej jest widoczne na każdej podstronie (od 701 px szerokości stale r
 - Liczba kolumn jest wpisana bezpośrednio w kod strony (nie tylko w arkusz CSS), więc nie zależy od wersji CSS w przeglądarce.
 - **Możliwa przyczyna, że u klientki zdjęcia ułożyły się w jeden rząd:** przeglądarka lub CDN użyły starego pliku CSS po wdrożeniu (pliki CSS/JS były trzymane do godziny). Od teraz adresy plików mają numer wersji (`site.css?v=…`) i nagłówek `must-revalidate`, więc po każdym wdrożeniu pobierają się świeże. Gdyby problem wrócił po wdrożeniu tej wersji: odśwież twardo (Ctrl+F5) i sprawdź w Cloudflare, czy wdrożenie dotyczy gałęzi produkcyjnej.
 
+### Poprawki wg uwag klientki (29 grudnia 2026)
+- **„Dlaczego warto?”** — większy odstęp między tytułem a kolumnami oraz między kolumnami.
+- **Portfolio** — pole z opisem pod galerią i pod kafelkami ma szerokość ok. 3 środkowych zdjęć (66% szerokości, min. 40 rem).
+- **Kontakt** — większe odstępy między sekcjami; ikony przy telefonie, e-mailu, Instagramie, Facebooku (i Profilu Firmy w Google, jeśli wpisany).
+- **Blog** — treść wpisu na pełną szerokość strony (do 92 rem).
+- **Instagram na stronie głównej** — pasek „Obserwuj nas na Instagramie”: 6 zdjęć w rzędzie (3 na telefonie) i biały przycisk „Instagram @zaczarowane_sesje” z linkiem do profilu. Edycja: panel → *Strona główna → Instagram* (włącz/wyłącz, tytuł, tekst przycisku, wybór i kolejność zdjęć). Adres profilu bierze się z *Firma i konto → Dane firmy*. ⚠️ Zdjęcia nie są pobierane automatycznie z Instagrama (wymagałoby to tokenu Meta i zgody RODO) — wybiera je właścicielka w panelu.
+- **Panel** — nad każdym polem tekstowym wyświetla się „Czcionka: … · Rozmiar: … pt” dla miejsca kursora (jak na stronie, po kliknięciu w pole).
+- **Treści wymyślone:** 6 zdjęć w pasku Instagram to zdjęcia zastępcze z portfolio — podmień na własne.
+
 ## 4. Uwagi projektowe (zmiany względem briefu)
 
 - **Edytor tekstu (jak w WordPressie):** każde pole tekstowe widoczne na stronie ma nad sobą pasek narzędzi: styl akapitu (akapit, nagłówki 2–4, cytat), pogrubienie, kursywa, podkreślenie, przekreślenie, listy, wyrównanie, link, czcionka, rozmiar (pt), wcięcia, wklejanie jako zwykły tekst, czyszczenie formatowania, znaki specjalne, linia pozioma, kolor, cofnij/ponów. Formatuje się zaznaczony fragment (np. jedno słowo), bez znaczników z gwiazdek. Zapis to oczyszczony HTML z białej listy znaczników (skrypty i obce atrybuty są usuwane zarówno przy wklejaniu, jak i przy wyświetlaniu na stronie). Stare teksty z gwiazdkami nadal działają i zamieniają się w HTML dopiero po pierwszej edycji pola. Przycisk „Aa Cały blok” zostaje dla ustawień całego bloku (szerokość, interlinia).

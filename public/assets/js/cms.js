@@ -182,9 +182,41 @@
         return true;
       } catch (e) { return false; }
     };
+    this.info = function (path, ed) {   // aktualna czcionka i rozmiar w podglądzie dla pola `path` (i miejsca kursora w edytorze)
+      var d = doc(); if (!d || !path) return null;
+      try {
+        var el = d.querySelector('[data-f="' + path + '"]'); if (!el) return null;
+        var n = null, sel = W.getSelection();
+        if (ed && sel && sel.rangeCount && ed.contains(sel.anchorNode)) {
+          n = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentNode;
+          var own = null, x = n;
+          while (x && x !== ed) { if (x.style && (x.style.fontFamily || x.style.fontSize)) { own = x; break; } x = x.parentNode; }
+          var top = n; while (top && top.parentNode !== ed) top = top.parentNode;
+          var idx = top ? [].indexOf.call(ed.children, top) : -1;
+          if (!own && idx > -1 && el.children.length === ed.children.length && el.children[idx]) el = el.children[idx];
+          if (own) { var cs0 = W.getComputedStyle(own), base = W.getComputedStyle(el);
+            return { ff: own.style.fontFamily || base.fontFamily, fs: own.style.fontSize || base.fontSize, own: true }; }
+        }
+        var cs = fr.contentWindow.getComputedStyle(el); return { ff: cs.fontFamily, fs: cs.fontSize };
+      } catch (e) { return null; }
+    };
     this.destroy = function () { ro && ro.disconnect(); };
   }
-  function updatePreviews() { clearTimeout(updatePreviews._t); updatePreviews._t = setTimeout(function () { S.previews.forEach(function (p) { p.update(); }); }, 120); }
+  function fiTxt(i) {
+    if (!i) return 'Czcionka: — · Rozmiar: —';
+    var ff = String(i.ff || '').split(',')[0].replace(/["']/g, '').trim() || '—', fs = String(i.fs || '');
+    var m = /^([\d.]+)(px|pt|rem|em)$/.exec(fs), pt = '—';
+    if (m) { var v = parseFloat(m[1]); pt = (m[2] === 'px' ? v * .75 : m[2] === 'pt' ? v : v * 12) ; pt = (Math.round(pt * 10) / 10).toString().replace('.', ',') + ' pt'; }
+    return 'Czcionka: ' + ff + ' · Rozmiar: ' + pt + (i.own ? ' (zaznaczenie)' : '');
+  }
+  function fiUpdate(ed) {
+    try {
+      var wrap = ed.closest('.cmsp-rte'), chip = wrap && wrap.querySelector('.cmsp-fi'); if (!chip) return;
+      var pv = S.previews && S.previews[0]; chip.textContent = fiTxt(pv && pv.info(ed.getAttribute('data-hp'), ed));
+    } catch (e) {}
+  }
+  function fiAll() { [].forEach.call(D.querySelectorAll('.cmsp-rta'), function (ed) { if (ed === D.activeElement || ed.contains(D.activeElement) || ed.closest('.cmsp-rte').contains(D.activeElement)) fiUpdate(ed); }); }
+  function updatePreviews() { clearTimeout(updatePreviews._t); updatePreviews._t = setTimeout(function () { S.previews.forEach(function (p) { p.update(); }); setTimeout(fiAll, 350); }, 120); }
   function killPreviews() { S.previews.forEach(function (p) { p.destroy(); }); S.previews = []; S.pv = null; }
   function closeModals() { $$('.cmsp-mdl').forEach(function (d) { d._close && d._close(); }); }
   /* klik w podglądzie → pole formularza albo okno elementu listy (także na innej podstronie panelu) */
@@ -261,7 +293,7 @@
     if (!inl) r2 += rtb('outdent', ic('out'), 'Zmniejsz wcięcie') + rtb('indent', ic('in'), 'Zwiększ wcięcie');
     r2 += rtb('plain', ic('pst'), 'Wklej jako zwykły tekst') + rtb('clear', ic('clr'), 'Wyczyść formatowanie') + rtb('chars', '<b>Ω</b>', 'Znaki specjalne') + (inl ? '' : rtb('insertHorizontalRule', ic('hr'), 'Linia pozioma')) +
       rtb('color', '<b class="cmsp-rcol">A</b><span class="cmsp-rcar">▾</span>', 'Kolor tekstu') + '<span class="cmsp-rsp"></span>' + rtb('undo', ic('un'), 'Cofnij (Ctrl+Z)') + rtb('redo', ic('re'), 'Ponów (Ctrl+Y)');
-    return '<div class="cmsp-rtb" role="toolbar" aria-label="Formatowanie tekstu"><div class="cmsp-rr">' + r1 + '</div><div class="cmsp-rr">' + r2 + '</div></div>' +
+    return '<div class="cmsp-rtb" role="toolbar" aria-label="Formatowanie tekstu"><div class="cmsp-rr">' + r1 + '</div><div class="cmsp-rr">' + r2 + '</div><div class="cmsp-fi" aria-live="polite" title="Czcionka i rozmiar liter w miejscu kursora (jak na stronie)">Czcionka: — · Rozmiar: —</div></div>' +
       '<div class="cmsp-rtl" hidden><input type="text" class="cmsp-rli" placeholder="https://… albo /kontakt/" aria-label="Adres linku"><button type="button" class="cmsp-b2" data-cmd="linkok">Wstaw</button><button type="button" class="cmsp-b2" data-cmd="linkno">Anuluj</button></div>' +
       '<div class="cmsp-pop" data-pop="color" hidden>' + RT_COL.map(function (c) { return '<button type="button" class="cmsp-sw" data-col="' + c + '" style="background:' + c + '" aria-label="Kolor ' + c + '"></button>'; }).join('') + '<label class="cmsp-sw cmsp-swc" title="Własny kolor">+<input type="color" data-col-in value="#161616"></label></div>' +
       '<div class="cmsp-pop cmsp-popc" data-pop="chars" hidden>' + RT_CH.map(function (c) { return '<button type="button" data-ch="' + c + '">' + c + '</button>'; }).join('') + '</div>';
@@ -342,7 +374,7 @@
   (function rteEvents() {
     try { D.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
     var inRoot = function (e) { return root && root.contains(e.target); };
-    D.addEventListener('selectionchange', function () { var s = W.getSelection(); if (!s.rangeCount) return; var n = s.anchorNode, el = n && (n.nodeType === 1 ? n : n.parentNode), ed = el && el.closest && el.closest('.cmsp-rta'); if (ed) ed._r = s.getRangeAt(0).cloneRange(); });
+    D.addEventListener('selectionchange', function () { var s = W.getSelection(); if (!s.rangeCount) return; var n = s.anchorNode, el = n && (n.nodeType === 1 ? n : n.parentNode), ed = el && el.closest && el.closest('.cmsp-rta'); if (ed) { ed._r = s.getRangeAt(0).cloneRange(); fiUpdate(ed); } });
     D.addEventListener('mousedown', function (e) { if (!inRoot(e) || !e.target.closest) return; if (e.target.closest('.cmsp-rb,.cmsp-pop button,.cmsp-swc')) { if (!e.target.closest('.cmsp-swc')) e.preventDefault(); } });
     D.addEventListener('click', function (e) {
       if (!inRoot(e) || !e.target.closest) return;

@@ -53,6 +53,15 @@
         }
       ]
     },
+    instagram: {
+      t: 'Instagram na stronie głównej', d: 'Pasek ze zdjęciami i przyciskiem do Twojego profilu na Instagramie (adres profilu ustawisz w Danych firmy).', page: 'home',
+      blocks: [{
+        t: 'Pasek Instagram', sec: 'instagram', fields: [X('strony.home.instagram.on', 'Pokazuj pasek na stronie głównej', 'check'), X('strony.home.instagram.h2', 'Tytuł sekcji'), X('strony.home.instagram.btn', 'Tekst przycisku (puste = „Instagram @nazwa”)')], lists: [{
+          p: 'strony.home.instagram.zdjecia', l: 'Zdjęcia w pasku', add: '+ Dodaj zdjęcie', name: 'zdjęcie', title: 'alt', thumb: 'img', hide: 'widoczna',
+          make: function () { return { img: '', alt: '', widoczna: true }; }, req: ['img'], fields: IMGALT('img', 'alt').map(function (f) { if (f.t === 'img') f.req = 1; return f; }).concat([X('widoczna', 'Pokazuj na stronie', 'check')])
+        }], note: 'Zalecane 6 zdjęć (kwadratowych lub poziomych). Zdjęcia są tylko ozdobą — przycisk prowadzi na Instagram. Nie pobieramy ich automatycznie z Instagrama (wymagałoby to tokenu Meta i zgody RODO).'
+      }]
+    },
     opinie: {
       t: 'Opinie klientów', d: 'Opinie z karuzeli na stronie głównej. Dodawaj wyłącznie prawdziwe opinie za zgodą autorów.', page: 'home',
       blocks: [{ t: 'Opinie', sec: 'opinie', fields: [X('strony.home.opinie.h2', 'Tytuł sekcji'), X('strony.home.opinie.linkGoogle', 'Link do opinii w Google (opcjonalnie)', 'url')], lists: [{
@@ -144,7 +153,7 @@
   window.NP_SCHEMA = {
     nav: [
       { g: 'Przegląd', items: [['pulpit', 'Pulpit']] },
-      { g: 'Strona główna', items: [['home', 'Slider i „Dlaczego warto?”'], ['opinie', 'Opinie']] },
+      { g: 'Strona główna', items: [['home', 'Slider i „Dlaczego warto?”'], ['opinie', 'Opinie'], ['instagram', 'Instagram']] },
       { g: 'Portfolio', items: [['portfolio', 'Strona przeglądowa'], ['kategorie', 'Kategorie (dodaj / usuń)']] },
       { g: 'Oferta', items: [['cennik', 'Cennik i vouchery'], ['regulamin', 'Regulamin'], ['faq', 'FAQ']] },
       { g: 'Pozostałe strony', items: [['kontakt', 'Kontakt i formularz'], ['blog', 'Blog'], ['o-mnie', 'O mnie']] },

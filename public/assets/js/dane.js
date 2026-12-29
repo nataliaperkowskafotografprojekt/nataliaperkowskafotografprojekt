@@ -125,6 +125,20 @@
             { autor: 'Teresa M.', usluga: '', ocena: 5, tresc: 'Nie mogę się na siebie napatrzeć. Polecam sesję każdej kobiecie, a już na pewno takiej, która w siebie nie wierzy. Warto, by ktoś spojrzał na nas swoimi oczami, zwłaszcza Natalia, ma do tego dar.', widoczna: true }
           ],
           linkGoogle: ''
+        },
+        // Pasek Instagrama: zdjęcia poglądowe z portfolio (do podmiany w panelu); przycisk prowadzi do profilu z firma.ig
+        instagram: {
+          on: true,
+          h2: 'Obserwuj nas na Instagramie',
+          btn: '',
+          zdjecia: [
+            Z('pf-dzieci-rodzina-02', 'Zdjęcie z sesji rodzinnej'),
+            Z('pf-kobieta-03', 'Zdjęcie z sesji kobiecej'),
+            Z('pf-pary-02', 'Zdjęcie z sesji dla par'),
+            Z('pf-ciaza-02', 'Zdjęcie z sesji ciążowej'),
+            Z('pf-lifestyle-03', 'Zdjęcie z sesji lifestylowej'),
+            Z('pf-dzieci-rodzina-05', 'Zdjęcie z sesji z dziećmi')
+          ]
         }
       },
 
