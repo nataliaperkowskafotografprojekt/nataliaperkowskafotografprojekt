@@ -325,3 +325,11 @@ button,.np-btn,a{touch-action:manipulation}
 @media(max-width:980px){.np-ig-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.np-pf-txt .np-prose,.np-seo .np-prose{max-width:100%}.np-article{max-width:100%}}
 @media(min-width:1400px){.np-cts{margin-left:-4rem;margin-right:-4rem}}
+/* Kontakt: ikony nad tekstem, 4 kolumny */
+.np-cts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:2.2rem 1rem;max-width:74rem;margin-left:auto;margin-right:auto;text-align:center;align-items:start}
+.np-cts li{min-width:0}
+.np-cts a{flex-direction:column;justify-content:flex-start;gap:1rem;text-decoration:none;font:400 1.08rem/1.4 var(--serif);letter-spacing:0;text-align:center;min-height:44px;overflow-wrap:anywhere}
+.np-cts a:hover span{text-decoration:underline;text-underline-offset:4px}
+.np-cts .np-ico-o{width:2.2rem;height:2.2rem;color:var(--ink)}
+@media(min-width:1400px){.np-cts{margin-left:auto;margin-right:auto}}
+@media(min-width:1000px){.np-cts{max-width:82rem}.np-cts a{white-space:nowrap;overflow-wrap:normal;font-size:1.04rem}}
