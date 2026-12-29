@@ -246,3 +246,4 @@
 }
 
 .cmsp-if,.cmsp-pvw iframe{max-width:none!important;max-height:none!important}
+.cmsp-fi{font-size:.74rem;color:#50575e;padding:.25rem .3rem .1rem;border-top:1px solid #e2e4e7;margin-top:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
