@@ -75,7 +75,7 @@ Menu po lewej jest widoczne na każdej podstronie (od 701 px szerokości stale r
 ### Poprawki wg uwag klientki (29 grudnia 2026)
 - **„Dlaczego warto?”** — większy odstęp między tytułem a kolumnami oraz między kolumnami.
 - **Portfolio** — pole z opisem pod galerią i pod kafelkami ma szerokość ok. 3 środkowych zdjęć (66% szerokości, min. 40 rem).
-- **Kontakt** — większe odstępy między sekcjami; ikony przy telefonie, e-mailu, Instagramie, Facebooku (i Profilu Firmy w Google, jeśli wpisany).
+- **Kontakt** — większe odstępy; dane kontaktowe w 4 kolumnach: cienka ikona nad tekstem (telefon, e-mail, Instagram, Facebook; Profil Firmy w Google tylko gdy wpisany), bez podkreśleń. Dane pochodzą z *Firma i konto → Dane firmy*.
 - **Blog** — treść wpisu na pełną szerokość strony (do 92 rem).
 - **Instagram na stronie głównej** — pasek „Obserwuj nas na Instagramie”: 6 zdjęć w rzędzie (3 na telefonie) i biały przycisk „Instagram @zaczarowane_sesje” z linkiem do profilu. Edycja: panel → *Strona główna → Instagram* (włącz/wyłącz, tytuł, tekst przycisku, wybór i kolejność zdjęć). Adres profilu bierze się z *Firma i konto → Dane firmy*. ⚠️ Zdjęcia nie są pobierane automatycznie z Instagrama (wymagałoby to tokenu Meta i zgody RODO) — wybiera je właścicielka w panelu.
 - **Panel** — nad każdym polem tekstowym wyświetla się „Czcionka: … · Rozmiar: … pt” dla miejsca kursora (jak na stronie, po kliknięciu w pole).

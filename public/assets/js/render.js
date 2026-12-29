@@ -180,6 +180,16 @@
     };
     return '<svg class="np-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="currentColor">' + p[n] + '</svg>';
   }
+  function iconO(n) {
+    var p = {
+      tel: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+      ig: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".7"/>',
+      fb: '<path d="M14 21v-8h3l.5-3.5H14V7.7c0-1 .4-1.7 1.8-1.7h1.9V3.1A22 22 0 0 0 15 3c-2.6 0-4.5 1.6-4.5 4.5v2H7.5V13h3v8z"/>',
+      pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
+    };
+    return '<svg class="np-ico np-ico-o" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">' + p[n] + '</svg>';
+  }
   function arrow(dir) {
     return '<svg class="np-arr" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1"><path d="' + (dir === 'l' ? 'M39 6H1m5-5L1 6l5 5' : 'M1 6h38m-5-5 5 5-5 5') + '"/></svg>';
   }
@@ -475,12 +485,13 @@
     /* ===== KONTAKT ===== */
     else if (k === 'kontakt') {
       var T2 = P.tlo, mapq = encodeURIComponent(f.mapaZapytanie || f.miasto);
+      var short = function (u) { return String(u || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); };
       var ct = [
-        '<li' + fa('firma.telTxt') + '><a href="tel:' + esc(f.tel) + '">' + icon('tel') + '<span>' + plain(f.telTxt) + '</span></a></li>',
-        '<li' + fa('firma.email') + '><a href="mailto:' + esc(f.email) + '">' + icon('mail') + '<span>' + plain(f.email) + '</span></a></li>',
-        safeUrl(f.ig) ? '<li><a href="' + esc(safeUrl(f.ig)) + '" rel="noopener" target="_blank">' + icon('ig') + '<span>Instagram ' + plain(f.igNazwa) + '</span></a></li>' : '',
-        safeUrl(f.fb) ? '<li><a href="' + esc(safeUrl(f.fb)) + '" rel="noopener" target="_blank">' + icon('fb') + '<span>Facebook</span></a></li>' : '',
-        safeUrl(f.gbp) ? '<li><a href="' + esc(safeUrl(f.gbp)) + '" rel="noopener" target="_blank">' + icon('pin') + '<span>Profil Firmy w Google</span></a></li>' : ''
+        '<li' + fa('firma.telTxt') + '><a href="tel:' + esc(f.tel) + '">' + iconO('tel') + '<span>' + plain(f.telTxt) + '</span></a></li>',
+        '<li' + fa('firma.email') + '><a href="mailto:' + esc(f.email) + '">' + iconO('mail') + '<span>' + plain(f.email) + '</span></a></li>',
+        safeUrl(f.ig) ? '<li><a href="' + esc(safeUrl(f.ig)) + '" rel="noopener" target="_blank">' + iconO('ig') + '<span>' + plain(f.igNazwa) + '</span></a></li>' : '',
+        safeUrl(f.fb) ? '<li><a href="' + esc(safeUrl(f.fb)) + '" rel="noopener" target="_blank">' + iconO('fb') + '<span>' + esc(short(f.fb)) + '</span></a></li>' : '',
+        safeUrl(f.gbp) ? '<li><a href="' + esc(safeUrl(f.gbp)) + '" rel="noopener" target="_blank">' + iconO('pin') + '<span>Profil Firmy w Google</span></a></li>' : ''
       ].join('');
       out += '<section id="start" class="np-pg" aria-labelledby="start-h">' + ttl('start', T2.h1, 'strony.kontakt.tlo.h1') + '<div class="np-intro np-prose"' + fa('strony.kontakt.tlo.tekst') + '>' + fmt(T2.tekst) + '</div>' +
         '<ul class="np-cts">' + ct + '</ul><p class="np-note np-c">' + plain(f.specjalizacja) + ' · ' + plain(f.miasto) + '. Obszar działania: ' + plain(f.obszar) + '.</p></section>';

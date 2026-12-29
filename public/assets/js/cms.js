@@ -152,6 +152,7 @@
       ready = true; var d = doc(); if (!d) return;
       d.addEventListener('click', function (e) { e.preventDefault(); var el = e.target.closest && e.target.closest('[data-f]'); if (el) { S.pvSmall && S.pvSmall(); editPath(el.getAttribute('data-f')); } });
       d.addEventListener('submit', function (e) { e.preventDefault(); });
+      setTimeout(fiAll, 300); setTimeout(fiAll, 1200);
       d.addEventListener('load', function () { measure(); }, true);
       try { new fr.contentWindow.ResizeObserver(measure).observe(d.body); } catch (e) {}
       measure();
@@ -215,7 +216,7 @@
       var pv = S.previews && S.previews[0]; chip.textContent = fiTxt(pv && pv.info(ed.getAttribute('data-hp'), ed));
     } catch (e) {}
   }
-  function fiAll() { [].forEach.call(D.querySelectorAll('.cmsp-rta'), function (ed) { if (ed === D.activeElement || ed.contains(D.activeElement) || ed.closest('.cmsp-rte').contains(D.activeElement)) fiUpdate(ed); }); }
+  function fiAll() { [].forEach.call(D.querySelectorAll('.cmsp-rta'), fiUpdate); }
   function updatePreviews() { clearTimeout(updatePreviews._t); updatePreviews._t = setTimeout(function () { S.previews.forEach(function (p) { p.update(); }); setTimeout(fiAll, 350); }, 120); }
   function killPreviews() { S.previews.forEach(function (p) { p.destroy(); }); S.previews = []; S.pv = null; }
   function closeModals() { $$('.cmsp-mdl').forEach(function (d) { d._close && d._close(); }); }
